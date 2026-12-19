@@ -114,8 +114,22 @@ def detect_runtime(require_pdk: bool = True) -> tuple[str, list[str], Path]:
     return runtime_env, (runner_cmd or []), pdk_root
 
 
-def run_cmd(cmd: list[str], cwd: Path = ROOT, env: dict[str, str] | None = None, check: bool = True) -> subprocess.CompletedProcess:
+def run_cmd(cmd: list[str], cwd: Path = ROOT, env: dict[str, str] | None = None, check: bool = True, stream: bool = False) -> subprocess.CompletedProcess:
     print("RUN:", " ".join(cmd), flush=True)
+    if stream:
+        lines: list[str] = []
+        proc = subprocess.Popen(cmd, cwd=str(cwd), env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1)
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            lines.append(line)
+            if any(tok in line for tok in ("Running '", "STEP ", "Finished ", "ERROR", "WARNING", "Flow complete", "DRC", "LVS")):
+                print(line, end="", flush=True)
+        rc = proc.wait()
+        out = "".join(lines)
+        if rc != 0 and check:
+            print(out[-4000:], flush=True)
+            raise RuntimeError(f"Command failed (exit={rc}): {' '.join(cmd)}")
+        return subprocess.CompletedProcess(cmd, rc, out, "")
     proc = subprocess.run(cmd, cwd=str(cwd), env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if proc.returncode != 0 and check:
         print(proc.stdout[-4000:], flush=True)
@@ -222,7 +236,7 @@ def run_gds(spec: dict, runner: list[str], pdk_root: Path) -> dict:
         "--run-tag", run_tag,
         str(cfg_work),
     ]
-    proc = run_cmd(ll_cmd, cwd=work_dir, env=env, check=False)
+    proc = run_cmd(ll_cmd, cwd=work_dir, env=env, check=False, stream=True)
     (work_dir / "librelane_flow.log").write_text(proc.stdout, encoding="utf-8")
     shutil.copy2(work_dir / "librelane_flow.log", res_dir / "librelane_flow.log")
     if proc.returncode != 0:
