@@ -1,0 +1,19 @@
+# Large binary ASIC outputs & local build scratch (compact .oas, JSON metrics, SVG, HD PNG are tracked)
+*.gds
+*.def
+*.sdf
+*.pnl.v
+*.nl.v
+*.vvp
+*.fs
+results/*/fpga_*_pnr.json
+results/*/fpga_*.json
+results/*/librelane_flow.log
+runs/
+.superpowers/
+__pycache__/
+*.pyc
+.venv/
+.env
+*.key
+*.pem

@@ -1,0 +1,7 @@
+VCD info: dumpfile results/p1_mac32/sim_p1.vcd opened for output.
+YEKVO_PARITY case=1 k=3 acc32=56 mod256=56 cycles=5
+YEKVO_PARITY case=2 k=2 acc32=1110 mod256=86 cycles=4
+YEKVO_PARITY case=3 k=1 acc32=0 mod256=0 cycles=3
+YEKVO_PARITY case=4 k=3 acc32=65153 mod256=129 cycles=5
+TB_P1_MAC32_PASS total_cases=110
+tb/tb_p1_mac32.v:236: $finish called at 5073938500 (1ps)

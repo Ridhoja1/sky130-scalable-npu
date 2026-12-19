@@ -1,0 +1,25 @@
+{
+  "DESIGN_NAME": "npu_p1_mac32",
+  "VERILOG_FILES": [
+    "dir::../../rtl/common/npu_sram_wrap.v",
+    "dir::../../rtl/common/wb_csr.v",
+    "dir::../../rtl/p1_mac32/npu_p1_mac32.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 25.0,
+  "PNR_SDC_FILE": "dir::constraints.sdc",
+  "SIGNOFF_SDC_FILE": "dir::constraints.sdc",
+  "FP_SIZING": "relative",
+  "FP_CORE_UTIL": 45,
+  "PL_TARGET_DENSITY_PCT": 55,
+  "RT_MAX_LAYER": "met4",
+  "FP_PDN_MULTILAYER": false,
+  "VDD_NETS": ["vccd1"],
+  "GND_NETS": ["vssd1"],
+  "VERILOG_POWER_DEFINE": "USE_POWER_PINS",
+  "GRT_ALLOW_CONGESTION": false,
+  "RUN_LINTER": true,
+  "RUN_KLAYOUT_DRC": true,
+  "RUN_MAGIC_DRC": true,
+  "RUN_LVS": true
+}

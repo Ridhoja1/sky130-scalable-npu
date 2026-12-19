@@ -1,0 +1,36 @@
+{
+  "seed": 42,
+  "vectorized_cases": 108,
+  "directed_cases_in_tb": 2,
+  "total_cases": 110,
+  "yekvo8_parity_comparison": [
+    {
+      "name": "yekvo_w1",
+      "k": 3,
+      "yekvo8_mod256": 56,
+      "npu_p1_exact32": 56,
+      "overflow_eliminated": false
+    },
+    {
+      "name": "yekvo_w2",
+      "k": 2,
+      "yekvo8_mod256": 86,
+      "npu_p1_exact32": 1110,
+      "overflow_eliminated": true
+    },
+    {
+      "name": "yekvo_w3",
+      "k": 1,
+      "yekvo8_mod256": 0,
+      "npu_p1_exact32": 0,
+      "overflow_eliminated": false
+    },
+    {
+      "name": "yekvo_w4",
+      "k": 3,
+      "yekvo8_mod256": 129,
+      "npu_p1_exact32": 65153,
+      "overflow_eliminated": true
+    }
+  ]
+}

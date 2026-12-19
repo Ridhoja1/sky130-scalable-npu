@@ -1,0 +1,94 @@
+name: 3D GDS Viewer (Tiny Tapeout WebGL)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-3d-viewer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Phase 1 OASIS & HD Render artifacts
+        run: |
+          test -f results/p1_mac32/npu_p1_mac32.oas
+          test -f results/p1_mac32/npu_p1_mac32_gds_hd.png
+          ls -lh results/p1_mac32/npu_p1_mac32.oas results/p1_mac32/npu_p1_mac32_gds_hd.png
+
+      - name: Package gh-pages 3D viewer bundle
+        run: |
+          mkdir -p gh-pages
+          cp results/p1_mac32/npu_p1_mac32.oas gh-pages/npu_p1_mac32.oas
+          cp results/p1_mac32/npu_p1_mac32_gds_hd.png gh-pages/gds_render.png
+          cat << 'EOF' > gh-pages/index.html
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <meta http-equiv="X-UA-Compatible" content="IE=edge">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>SKY130A Scalable NPU (Phase 1 npu_p1_mac32) — 3D GDS Viewer</title>
+          </head>
+          <body>
+            <p>Redirecting to Tiny Tapeout SKY130A 3D GDS Viewer...</p>
+            <script>
+              const base = location.href.replace(/\/index\.html$/, '').replace(/\/$/, '');
+              location.href = "https://gds-viewer.tinytapeout.com/?pdk=sky130A&model=" + encodeURIComponent(base + "/npu_p1_mac32.oas");
+            </script>
+          </body>
+          </html>
+          EOF
+
+      - name: Upload downloadable 3D viewer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: npu_p1_mac32_3d_viewer_bundle
+          path: gh-pages/
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: gh-pages
+
+      - name: Deploy to GitHub Pages (active once repo is Public & Pages Source = GitHub Actions)
+        id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Publish 3D Viewer Summary
+        run: |
+          PAGE_URL="${{ steps.deployment.outputs.page_url }}"
+          PAGE_URL="${PAGE_URL%/}"
+          if [ -n "$PAGE_URL" ]; then
+            cat << EOF >> "$GITHUB_STEP_SUMMARY"
+          # SKY130A Scalable NPU (Phase 1: npu_p1_mac32) — 3D Silicon Viewer
+
+          - **3D WebGL Viewer:** [Open 3D Viewer](https://gds-viewer.tinytapeout.com/?pdk=sky130A&model=${PAGE_URL}/npu_p1_mac32.oas)
+          - **Tiny Tapeout Explorer:** [Open in GDS Explorer](https://gds-explorer.tinytapeout.com/viewer?file=${PAGE_URL}/npu_p1_mac32.oas&pdk=sky130A)
+          - **Direct Pages Redirect:** [${PAGE_URL}](${PAGE_URL})
+
+          ## 2D HD Layout Preview
+          ![npu_p1_mac32 SKY130A Layout](${PAGE_URL}/gds_render.png)
+          EOF
+          else
+            cat << 'EOF' >> "$GITHUB_STEP_SUMMARY"
+          # SKY130A Scalable NPU (Phase 1: npu_p1_mac32) — 3D Silicon Viewer Artifact
+
+          The `npu_p1_mac32_3d_viewer_bundle` artifact (`npu_p1_mac32.oas`, `gds_render.png`, `index.html`) has been packaged for SKY130A 3D WebGL inspection.
+
+          - **WebGL Inspection:** Load `results/p1_mac32/npu_p1_mac32.oas` (`sky130A`) in [Tiny Tapeout 3D GDS Viewer](https://gds-viewer.tinytapeout.com/) or [Tiny Tapeout GDS Explorer](https://gds-explorer.tinytapeout.com/).
+          - **GitHub Pages Deployment:** Enable GitHub Pages (`Settings -> Pages -> Source: GitHub Actions`) when ready to publish.
+          EOF
+          fi

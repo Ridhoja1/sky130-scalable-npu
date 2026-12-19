@@ -1,0 +1,47 @@
+name: RTL & FPGA Smoke Verification CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  verify-phase1:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+
+      - name: Generate Phase 1 Golden Reference Vectors
+        run: python3 tb/golden_p1.py
+
+      - name: Run Unit Testbench — npu_sram_wrap
+        run: |
+          iverilog -g2012 -o /tmp/sim_sram.vvp rtl/common/npu_sram_wrap.v tb/tb_sram_wrap.v
+          vvp /tmp/sim_sram.vvp | tee /tmp/sram.log
+          grep -q "TB_SRAM_WRAP_PASS" /tmp/sram.log
+
+      - name: Run Unit Testbench — wb_csr
+        run: |
+          iverilog -g2012 -o /tmp/sim_csr.vvp rtl/common/wb_csr.v tb/tb_wb_csr.v
+          vvp /tmp/sim_csr.vvp | tee /tmp/csr.log
+          grep -q "TB_WB_CSR_PASS" /tmp/csr.log
+
+      - name: Run Phase 1 End-to-End 110-Case Testbench — npu_p1_mac32
+        run: |
+          iverilog -g2012 -o /tmp/sim_p1.vvp rtl/common/npu_sram_wrap.v rtl/common/wb_csr.v rtl/p1_mac32/npu_p1_mac32.v tb/tb_p1_mac32.v
+          vvp /tmp/sim_p1.vvp | tee /tmp/p1.log
+          grep -q "TB_P1_MAC32_PASS total_cases=110" /tmp/p1.log
+
+      - name: Run Tang Nano 4K Standalone Wrapper Smoke Testbench
+        run: |
+          iverilog -g2012 -o /tmp/sim_fpga_p1.vvp rtl/common/npu_sram_wrap.v rtl/common/wb_csr.v rtl/p1_mac32/npu_p1_mac32.v wrappers/fpga_tangnano4k/npu_p1_tangnano4k.v tb/tb_fpga_p1_smoke.v
+          vvp /tmp/sim_fpga_p1.vvp | tee /tmp/fpga_p1.log
+          grep -q "TB_FPGA_P1_SMOKE_PASS" /tmp/fpga_p1.log
