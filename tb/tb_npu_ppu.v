@@ -12,7 +12,7 @@ module tb_npu_ppu;
     reg  signed [7:0]  zero_point_i;
     reg  [15:0]        mult_m0_i;
 
-    // Mode 0 (Lite, 1-cycle latency)
+    // Mode 0 (Lite, 2-cycle registered pipeline)
     wire               m0_valid_o;
     wire signed [7:0]  m0_int8_o;
     wire signed [31:0] m0_raw32_o;
@@ -93,10 +93,20 @@ module tb_npu_ppu;
             zero_point_i = t_zp;
             mult_m0_i    = t_m0;
 
-            // Cycle 1: Mode 0 valid, Mode 1 NOT yet valid
+            // Cycle 1: Mode 0 in S1 (NOT yet valid), Mode 1 NOT yet valid
+            @(posedge clk); #1;
+            if (m0_valid_o !== 1'b0 || m1_valid_o !== 1'b0) begin
+                $display("FAIL %s latency cyc1 m0_v=%b m1_v=%b", label, m0_valid_o, m1_valid_o);
+                $fatal(1);
+            end
+
+            @(negedge clk);
+            valid_i = 1'b0;
+
+            // Cycle 2: Mode 0 valid (2-cycle pipeline), Mode 1 NOT yet valid
             @(posedge clk); #1;
             if (m0_valid_o !== 1'b1 || m1_valid_o !== 1'b0) begin
-                $display("FAIL %s latency cyc1 m0_v=%b m1_v=%b", label, m0_valid_o, m1_valid_o);
+                $display("FAIL %s latency cyc2 m0_v=%b m1_v=%b", label, m0_valid_o, m1_valid_o);
                 $fatal(1);
             end
             if (m0_raw32_o !== exp_raw32 || m0_int8_o !== exp_m0_i8 || m0_sat_o !== exp_m0_sat) begin
@@ -105,20 +115,10 @@ module tb_npu_ppu;
                 $fatal(1);
             end
 
-            @(negedge clk);
-            valid_i = 1'b0;
-
-            // Cycle 2: Mode 0 idle, Mode 1 NOT yet valid (4-cycle pipeline)
+            // Cycle 3: Mode 0 idle & sat cleared, Mode 1 NOT yet valid (4-cycle pipeline)
             @(posedge clk); #1;
             if (m0_valid_o !== 1'b0 || m1_valid_o !== 1'b0 || m0_sat_o !== 1'b0) begin
-                $display("FAIL %s latency cyc2 m0_v=%b m1_v=%b m0_s=%b", label, m0_valid_o, m1_valid_o, m0_sat_o);
-                $fatal(1);
-            end
-
-            // Cycle 3: Mode 0 idle, Mode 1 NOT yet valid (4-cycle pipeline)
-            @(posedge clk); #1;
-            if (m0_valid_o !== 1'b0 || m1_valid_o !== 1'b0) begin
-                $display("FAIL %s latency cyc3 m0_v=%b m1_v=%b", label, m0_valid_o, m1_valid_o);
+                $display("FAIL %s latency cyc3 m0_v=%b m1_v=%b m0_s=%b", label, m0_valid_o, m1_valid_o, m0_sat_o);
                 $fatal(1);
             end
 
@@ -234,41 +234,41 @@ module tb_npu_ppu;
         // Exact tie at sh=41: 2^30 * 1024 = 2^40 = 0.5 * 2^41 -> RNE to 0
         run_case(32'sh4000_0000, 32'sd0, 1'b0, 1'b1, 6'd41, 8'sd0, 16'd1024, 32'sh4000_0000, 8'sd0, 1'b0, 8'sd0, 1'b0, "M1_SH41_TIE");
 
-        // 8. Back-to-back streaming alignment check (3 consecutive valid cycles; M0=1cyc, M1=4cyc)
+        // 8. Back-to-back streaming alignment check (3 consecutive valid cycles; M0=2cyc, M1=4cyc)
         @(negedge clk);
         valid_i = 1'b1; acc_i = 32'sd10; bias_i = 32'sd5; relu_en_i = 1'b1; quant_en_i = 1'b1;
         shift_amt_i = 6'd0; zero_point_i = 8'sd0; mult_m0_i = 16'd2; // raw=15, m0=15, m1=30
         @(posedge clk); #1;
-        if (m0_valid_o !== 1'b1 || m0_int8_o !== 8'sd15 || m1_valid_o !== 1'b0) begin
-            $display("FAIL STREAM cyc1 m0_v=%b m0_i8=%0d m1_v=%b", m0_valid_o, m0_int8_o, m1_valid_o);
+        if (m0_valid_o !== 1'b0 || m1_valid_o !== 1'b0) begin
+            $display("FAIL STREAM cyc1 m0_v=%b m1_v=%b", m0_valid_o, m1_valid_o);
             $fatal(1);
         end
         @(negedge clk);
         acc_i = -32'sd20; bias_i = 32'sd0; relu_en_i = 1'b1; mult_m0_i = 16'd5; // raw=0, m0=0, m1=0
         @(posedge clk); #1;
-        if (m0_valid_o !== 1'b1 || m0_int8_o !== 8'sd0 || m1_valid_o !== 1'b0) begin
-            $display("FAIL STREAM cyc2 m0_i8=%0d m1_v=%b", m0_int8_o, m1_valid_o);
+        if (m0_valid_o !== 1'b1 || m0_int8_o !== 8'sd15 || m1_valid_o !== 1'b0) begin
+            $display("FAIL STREAM cyc2 m0_v=%b m0_i8=%0d m1_v=%b", m0_valid_o, m0_int8_o, m1_valid_o);
             $fatal(1);
         end
         @(negedge clk);
         acc_i = 32'sd300; bias_i = 32'sd0; relu_en_i = 1'b0; mult_m0_i = 16'd1; // raw=300, sat=1
         @(posedge clk); #1;
-        if (m0_valid_o !== 1'b1 || m0_int8_o !== 8'sd127 || m0_sat_o !== 1'b1 || m1_valid_o !== 1'b0) begin
-            $display("FAIL STREAM cyc3 m0_i8=%0d m0_sat=%b m1_v=%b", m0_int8_o, m0_sat_o, m1_valid_o);
+        if (m0_valid_o !== 1'b1 || m0_int8_o !== 8'sd0 || m1_valid_o !== 1'b0) begin
+            $display("FAIL STREAM cyc3 m0_v=%b m0_i8=%0d m1_v=%b", m0_valid_o, m0_int8_o, m1_valid_o);
             $fatal(1);
         end
         @(negedge clk);
         valid_i = 1'b0;
         @(posedge clk); #1;
-        if (m0_valid_o !== 1'b0 || m1_valid_o !== 1'b1 || m1_int8_o !== 8'sd30 || m1_raw32_o !== 32'sd15 || m1_sat_o !== 1'b0) begin
-            $display("FAIL STREAM cyc4 m0_v=%b m1_v=%b m1_i8=%0d m1_raw=%0d",
-                     m0_valid_o, m1_valid_o, m1_int8_o, m1_raw32_o);
+        if (m0_valid_o !== 1'b1 || m0_int8_o !== 8'sd127 || m0_sat_o !== 1'b1 || m1_valid_o !== 1'b1 || m1_int8_o !== 8'sd30 || m1_raw32_o !== 32'sd15 || m1_sat_o !== 1'b0) begin
+            $display("FAIL STREAM cyc4 m0_v=%b m0_i8=%0d m0_sat=%b m1_v=%b m1_i8=%0d m1_raw=%0d",
+                     m0_valid_o, m0_int8_o, m0_sat_o, m1_valid_o, m1_int8_o, m1_raw32_o);
             $fatal(1);
         end
         @(posedge clk); #1;
-        if (m0_valid_o !== 1'b0 || m1_valid_o !== 1'b1 || m1_int8_o !== 8'sd0 || m1_raw32_o !== 32'sd0 || m1_sat_o !== 1'b0) begin
-            $display("FAIL STREAM cyc5 m0_v=%b m1_v=%b m1_i8=%0d m1_raw=%0d",
-                     m0_valid_o, m1_valid_o, m1_int8_o, m1_raw32_o);
+        if (m0_valid_o !== 1'b0 || m0_sat_o !== 1'b0 || m1_valid_o !== 1'b1 || m1_int8_o !== 8'sd0 || m1_raw32_o !== 32'sd0 || m1_sat_o !== 1'b0) begin
+            $display("FAIL STREAM cyc5 m0_v=%b m0_s=%b m1_v=%b m1_i8=%0d m1_raw=%0d",
+                     m0_valid_o, m0_sat_o, m1_valid_o, m1_int8_o, m1_raw32_o);
             $fatal(1);
         end
         @(posedge clk); #1;

@@ -16,11 +16,11 @@ def clamp_int32(val: int) -> tuple[int, int]:
     return val, 0
 
 
-def pack_words(byte_list: list[int], unsigned: bool) -> list[int]:
+def pack_words(byte_list: list[int]) -> list[int]:
     """Pack up to 256 bytes into 64 little-endian 32-bit words (zero-padded)."""
     buf = [0] * 256
     for i, v in enumerate(byte_list[:256]):
-        buf[i] = (v & 0xFF) if unsigned else (v & 0xFF)
+        buf[i] = v & 0xFF
     words = []
     for w in range(64):
         b0, b1, b2, b3 = buf[4 * w : 4 * w + 4]
@@ -109,9 +109,9 @@ def main() -> None:
     for _name, x, w, k, uns, clr, acc_u32, sat in cases:
         flags = (clr << 1) | uns
         meta_lines.append(f"{flags:08x}{k:08x}{acc_u32:08x}{sat:08x}")
-        for word in pack_words(x, bool(uns)):
+        for word in pack_words(x):
             act_lines.append(f"{word:08x}")
-        for word in pack_words(w, bool(uns)):
+        for word in pack_words(w):
             wt_lines.append(f"{word:08x}")
 
     (tb_dir / "vectors_p1_meta.hex").write_text("\n".join(meta_lines) + "\n", encoding="utf-8")

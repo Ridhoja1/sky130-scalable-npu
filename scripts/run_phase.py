@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+HOME_RUNTIME = Path.home() / "yekvo_runtime"
 
 PHASE_SPECS = {
     "p1": {
@@ -108,8 +109,8 @@ def detect_runtime(require_pdk: bool = True) -> tuple[str, list[str], Path]:
         runtime_env = "custom_env"
     else:
         colab_devs = sorted(glob.glob("/nix/store/*-devshell/bin/devshell"))
-        wsl_apprun = Path("/home/ridhojati/yekvo_runtime/extracted/squashfs-root/AppRun")
-        wsl_appimg = Path("/home/ridhojati/yekvo_runtime/librelane.AppImage")
+        wsl_apprun = HOME_RUNTIME / "extracted" / "squashfs-root" / "AppRun"
+        wsl_appimg = HOME_RUNTIME / "librelane.AppImage"
         if colab_devs:
             runner_cmd = [colab_devs[0]]
             runtime_env = "google_colab_devshell"
@@ -129,7 +130,7 @@ def detect_runtime(require_pdk: bool = True) -> tuple[str, list[str], Path]:
         candidates = [
             Path("/content/drive/MyDrive/YEKVO_STUDENT_8051_V1/00_ENGINE/pdk"),
             Path("/content/YEKVO_STUDENT_RUNTIME_PUBLIC_R1/pdk"),
-            Path("/home/ridhojati/yekvo_runtime/pdk"),
+            HOME_RUNTIME / "pdk",
         ]
         pdk_root = next((c for c in candidates if (c / "sky130A").is_dir()), candidates[-1])
 
@@ -142,7 +143,7 @@ def detect_runtime(require_pdk: bool = True) -> tuple[str, list[str], Path]:
     if require_pdk and runner_cmd is None:
         raise RuntimeError(
             "LibreLane 3.0.16 runner not found (checked LIBRELANE_RUNNER, Colab /nix/store/*-devshell, "
-            "and WSL2 /home/ridhojati/yekvo_runtime/). Run Colab Cell 0 auto-extract shim first."
+            f"and WSL2 {HOME_RUNTIME}). Run Colab Cell 0 auto-extract shim first."
         )
     return runtime_env, (runner_cmd or []), pdk_root
 
@@ -209,7 +210,7 @@ def run_sim(spec: dict, runner: list[str], pdk_root: Path | None = None) -> dict
             raise RuntimeError(f"Unit TB missing marker {marker}:\n{proc.stdout}")
 
     log_chunks: list[str] = []
-    if spec["name"] == "p2_simd4":
+    if spec.get("openram_sim_v"):
         tb_mod = Path(spec["main_tb"]).stem
         # 1) DFF mode (PPU_MODE=0 Lite and PPU_MODE=1 Full TFLite)
         sim_cases = 0
@@ -287,15 +288,27 @@ def _collapse_wide_regfiles_for_svg(src_json: Path, dst_json: Path) -> None:
     data = json.loads(src_json.read_text(encoding="utf-8"))
     for mod in list(data.get("modules", {}).values()):
         cells = mod.get("cells", {})
-        wide_pmux = {
-            k: v
-            for k, v in cells.items()
-            if v.get("type") == "$pmux" and len(v.get("connections", {}).get("B", [])) >= 256
-        }
+        net_by_bits: dict[tuple[int, ...], list[str]] = {}
+        for nk, nv in mod.get("netnames", {}).items():
+            key = tuple(nv.get("bits", []))
+            net_by_bits.setdefault(key, []).append(nk)
+
+        wide_pmux: dict[str, tuple[dict, str, str]] = {}
+        for k, v in cells.items():
+            if v.get("type") != "$pmux" or len(v.get("connections", {}).get("B", [])) < 256:
+                continue
+            y_nets = net_by_bits.get(tuple(v["connections"].get("Y", [])), [])
+            joined = " ".join(y_nets)
+            if "bias_tbl_host_rdata" in joined:
+                wide_pmux[k] = (v, "bias_tbl_16x32_host", "REGFILE_16x32_BIAS")
+            elif "bias_tbl_core_val" in joined:
+                wide_pmux[k] = (v, "bias_tbl_16x32_core", "REGFILE_16x32_BIAS")
+            elif "out_buf" in joined:
+                wide_pmux[k] = (v, "out_buf_16x32", "REGFILE_16x32_OUT")
         if not wide_pmux:
             continue
         reg_bits: set[int] = set()
-        for v in wide_pmux.values():
+        for v, _lbl, _mtype in wide_pmux.values():
             reg_bits.update(v["connections"]["B"])
         to_drop = set(wide_pmux.keys())
         for k, v in cells.items():
@@ -329,15 +342,8 @@ def _collapse_wide_regfiles_for_svg(src_json: Path, dst_json: Path) -> None:
                 break
         for k in to_drop:
             del cells[k]
-        for idx, (pname, pmux) in enumerate(wide_pmux.items()):
+        for _pname, (pmux, label, mod_type) in wide_pmux.items():
             src = pmux.get("attributes", {}).get("src", "")
-            is_bias = ":94." in src or ":95." in src
-            label = (
-                "bias_tbl_16x32_host"
-                if ":94." in src
-                else ("bias_tbl_16x32_core" if ":95." in src else "out_buf_16x32")
-            )
-            mod_type = "REGFILE_16x32_BIAS" if is_bias else "REGFILE_16x32_OUT"
             if mod_type not in data["modules"]:
                 data["modules"][mod_type] = {
                     "attributes": {"blackbox": "00000000000000000000000000000001"},
@@ -421,10 +427,9 @@ def run_gds(spec: dict, runner: list[str], pdk_root: Path) -> dict:
     res_dir.mkdir(parents=True, exist_ok=True)
     top = spec["top"]
 
-    # Run LibreLane on native Linux filesystem (persistent under WSL2 yekvo_runtime/work, /tmp on Colab)
-    persist_root = Path("/home/ridhojati/yekvo_runtime")
-    if persist_root.is_dir():
-        work_base = persist_root / "work"
+    # Run LibreLane on native Linux filesystem (persistent under WSL2 ~/yekvo_runtime/work, /tmp on Colab)
+    if HOME_RUNTIME.is_dir():
+        work_base = HOME_RUNTIME / "work"
         work_base.mkdir(parents=True, exist_ok=True)
         work_dir = work_base / f"librelane_{spec['name']}"
     else:
@@ -585,7 +590,7 @@ def main() -> None:
     manifest_path = res_dir / "evidence_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
 
-    require_pdk = args.mode in ("gds", "all") or (args.phase == "p2" and args.mode == "sim")
+    require_pdk = args.mode in ("gds", "all") or (bool(spec.get("openram_sim_v")) and args.mode == "sim")
     runtime_env, runner, pdk_root = detect_runtime(require_pdk=require_pdk)
     liberty = pdk_root / "sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"
 

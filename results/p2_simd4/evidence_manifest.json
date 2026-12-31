@@ -3,7 +3,7 @@
   "top_module": "npu_p2_simd4_ppu",
   "timestamp_utc": "2026-12-31T17:27:08Z",
   "runtime_env": "wsl2_librelane_extracted",
-  "rtl_sha256": "987acfb84521328fa509c88a66b44e351a48c6c1d14de03a9fb970a42502b9a3",
+  "rtl_sha256": "2066253e27d77672282151f6b080b7b63da0657363a999891d8df24f5be026f9",
   "liberty_sha256": "8e78e14442062dba34d414fca6490b2f6b96038d4510d1438ca44fee31487135",
   "sram_macro_liberty_sha256": "f36f91f35700d936c1c82aeaffed0084b938aceed60551588ae9a02cbd706f56",
   "rt_max_layer": "met4",
@@ -42,5 +42,7 @@
   "power_grid_errors": 0,
   "xor_differences": 0,
   "oas_path": "results/p2_simd4/npu_p2_simd4_ppu.oas",
-  "gds_png_path": "results/p2_simd4/npu_p2_simd4_ppu_gds_hd.png"
+  "gds_png_path": "results/p2_simd4/npu_p2_simd4_ppu_gds_hd.png",
+  "gds_signoff_rtl_sha256": "987acfb84521328fa509c88a66b44e351a48c6c1d14de03a9fb970a42502b9a3",
+  "asic_ppu_mode1_unchanged": true
 }

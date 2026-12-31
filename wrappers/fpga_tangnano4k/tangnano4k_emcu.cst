@@ -1,0 +1,20 @@
+// Verified Sipeed Tang Nano 4K (GW1NSR-LV4CQN48PC6/I5) Constraints for Hard ARM EMCU + NPU P2 SoC
+
+// 27 MHz Onboard Crystal Oscillator (3.3V Bank)
+IO_LOC "clk" 45;
+IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// Onboard User LED (3.3V Bank, Active-Low)
+IO_LOC "led" 10;
+IO_PORT "led" IO_TYPE=LVCMOS33 DRIVE=8 PULL_MODE=NONE;
+
+// Onboard Push Buttons S1 (rst_n) & S2 (re-run) — 1.8V Bank, Active-Low
+IO_LOC "key[0]" 14;
+IO_PORT "key[0]" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+
+IO_LOC "key[1]" 15;
+IO_PORT "key[1]" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+
+// Optional Hard EMCU UART0 TX Telemetry (3.3V Bank, 115200 8N1 — zero USB-TTL required for LED mode)
+IO_LOC "uart_tx" 44;
+IO_PORT "uart_tx" IO_TYPE=LVCMOS33 DRIVE=8 PULL_MODE=NONE;

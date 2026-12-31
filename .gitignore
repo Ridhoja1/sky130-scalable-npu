@@ -6,6 +6,9 @@
 *.nl.v
 *.vvp
 *.fs
+*.elf
+*.bin
+firmware/*/build/
 results/*/fpga_*_pnr.json
 results/*/fpga_*.json
 results/*/fpga_*_synth.log

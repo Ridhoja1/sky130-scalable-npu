@@ -97,3 +97,16 @@ jobs:
           iverilog -g2012 -o /tmp/sim_fpga_p2.vvp rtl/common/npu_sram_wrap.v rtl/common/npu_ppu.v rtl/common/wb_csr_p2.v rtl/p2_simd4/npu_p2_simd4_ppu.v wrappers/fpga_tangnano4k/npu_p2_tangnano4k.v tb/tb_fpga_p2_smoke.v
           vvp /tmp/sim_fpga_p2.vvp | tee /tmp/fpga_p2.log
           grep -q "TB_FPGA_P2_SMOKE_PASS" /tmp/fpga_p2.log
+
+      - name: Run Unit Testbench - apb2_to_wishbone_lite (EMCU Bridge)
+        run: |
+          iverilog -g2005 -Wall -o /tmp/sim_apb2_wb.vvp wrappers/fpga_tangnano4k/apb2_to_wishbone_lite.v tb/tb_apb2_to_wb.v
+          vvp /tmp/sim_apb2_wb.vvp | tee /tmp/apb2_wb.log
+          grep -q "TB_APB2_WB_PASS" /tmp/apb2_wb.log
+
+      - name: Run Integration Testbench - EMCU APB2 + npu_p2_simd4_ppu (64->16->8 MLP)
+        run: |
+          python3 firmware/emcu_npu_p2/gen_mlp_model.py
+          iverilog -g2012 -Wall -o /tmp/sim_emcu_npu.vvp rtl/common/npu_sram_wrap.v rtl/common/npu_ppu.v rtl/common/wb_csr_p2.v rtl/p2_simd4/npu_p2_simd4_ppu.v wrappers/fpga_tangnano4k/apb2_to_wishbone_lite.v tb/tb_emcu_npu_p2.v
+          vvp /tmp/sim_emcu_npu.vvp | tee /tmp/emcu_npu.log
+          grep -q "TB_EMCU_NPU_P2_PASS" /tmp/emcu_npu.log

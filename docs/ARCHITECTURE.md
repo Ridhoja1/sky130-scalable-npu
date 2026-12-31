@@ -44,7 +44,7 @@ Build a modular, parameterized **INT8 Neural Processing Unit (`npu_core`)** targ
 | **PDK & Cell Lib** | `sky130A`, `sky130_fd_sc_hd` |
 | **Verified OpenRAM Macros in PDK** | Already present in both WSL2 & Colab Drive `00_ENGINE`: `sky130_sram_1kbyte_1rw1r_32x256_8` (`1RW1R`, 256×32b), `sky130_sram_1kbyte_1rw1r_8x1024_8`, `sky130_sram_2kbyte_1rw1r_32x512_8` |
 | **ASIC Sign-off Engine** | `LibreLane 3.0.16` (Yosys 0.62, OpenROAD, OpenSTA, Magic, KLayout 0.30.7, Netgen, Icarus Verilog) |
-| **Local WSL2 Runtime** | `/home/ridhojati/yekvo_runtime/extracted/squashfs-root/AppRun` + `/home/ridhojati/yekvo_runtime/pdk/sky130A` |
+| **Local WSL2 Runtime** | `~/yekvo_runtime/extracted/squashfs-root/AppRun` + `~/yekvo_runtime/pdk/sky130A` |
 | **Colab Runtime** | Reuses `G:\My Drive\YEKVO_STUDENT_8051_V1\00_ENGINE\` via proven `devshell` auto-extract shim (no `unshare` error) |
 | **Target Clocks** | ASIC: `25.0 ns` (`40 MHz`) nominal across P0–P4. Tang Nano 4K FPGA: `27 MHz` onboard crystal (`37.04 ns`) |
 | **FPGA Hardware** | Sipeed Tang Nano 4K (`GW1NSR-LV4CQN48PC6/I5`, ~4,608 LUT4, 10× 18Kb BSRAM), OSS CAD Suite (`C:\oss-cad-suite`), **no external USB-TTL required**, SRAM-first testing |
@@ -118,8 +118,8 @@ Build a modular, parameterized **INT8 Neural Processing Unit (`npu_core`)** targ
 
 ### 5.4 Dual-Mode PPU Specification
 - **Rounding Rule:** Round-to-nearest-even (**RNE**) with signed saturation to `[-128, +127]`.
-- **`PPU_MODE = 0` (Lite — FPGA & Tiny Tapeout):** 1-cycle `acc32 + BIAS_VAL -> ReLU -> RNE_Shift(SHIFT_AMT) + ZERO_POINT -> sat_int8`.
-- **`PPU_MODE = 1` (Full TFLite/PyTorch — Standalone & Caravel):** 2-cycle `(acc32 + bias_ch[n] -> ReLU) * M0_u16 -> RNE_Shift48(SHIFT_AMT) + ZERO_POINT -> sat_int8`.
+- **`PPU_MODE = 0` (Lite — FPGA & Tiny Tapeout):** 2-cycle registered pipeline (`acc32 + BIAS_VAL -> ReLU -> RNE_Shift(SHIFT_AMT)` | `+ ZERO_POINT -> sat_int8`).
+- **`PPU_MODE = 1` (Full TFLite/PyTorch — Standalone & Caravel):** 4-cycle registered pipeline (`S1a` bias+ReLU | `S1b` `32x16` `M0_u16` | `S2` 49-bit `RNE_Shift` | `S3` `+ ZERO_POINT -> sat_int8`).
 
 ---
 

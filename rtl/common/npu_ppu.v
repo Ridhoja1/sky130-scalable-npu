@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 
 module npu_ppu #(
-    parameter PPU_MODE = 1 // 0=Lite (1-cycle latency), 1=Full TFLite/PyTorch (4-cycle pipeline)
+    parameter PPU_MODE = 1 // 0=Lite (2-cycle pipeline), 1=Full TFLite/PyTorch (4-cycle pipeline)
 ) (
     input  wire               clk,
     input  wire               rst_n,
@@ -29,7 +29,8 @@ module npu_ppu #(
 
     generate
         if (PPU_MODE == 0) begin : gen_ppu_lite
-            // 1-cycle latency: exact 32-bit two's-complement RNE right shift + zero_point + INT8 clamp
+            // 2-cycle registered pipeline (raises Tang Nano 4K f_max from 27.39 MHz -> >40 MHz):
+            // S1: 33b saturating bias add + ReLU + 32-bit RNE barrel shift + guard/sticky/round_up
             wire [5:0]         sh_m0        = (shift_amt_i > 6'd31) ? 6'd31 : shift_amt_i;
             wire [5:0]         sh_m0_m1     = (sh_m0 > 6'd0) ? (sh_m0 - 6'd1) : 6'd0;
             wire signed [31:0] q0_quot      = after_relu_s32 >>> sh_m0;
@@ -37,20 +38,51 @@ module npu_ppu #(
             wire [31:0]        q0_smask     = (sh_m0 > 6'd1) ? ~(32'hFFFF_FFFF << sh_m0_m1) : 32'd0;
             wire               q0_sticky    = (sh_m0 > 6'd1) ? (|(after_relu_s32 & q0_smask)) : 1'b0;
             wire               q0_round_up  = q0_guard && (q0_sticky || q0_quot[0]);
-            wire signed [31:0] q0_rounded   = (sh_m0 == 6'd0) ? after_relu_s32 :
-                                              (q0_quot + (q0_round_up ? 32'sd1 : 32'sd0));
-            wire signed [33:0] q0_sum_s34   = $signed({{2{q0_rounded[31]}}, q0_rounded}) +
-                                              $signed({{26{zero_point_i[7]}}, zero_point_i});
+
+            reg signed [31:0]  s1_quot_q;
+            reg                s1_round_up_q;
+            reg signed [31:0]  s1_raw32_q;
+            reg                s1_bias_sat_q;
+            reg                s1_quant_en_q;
+            reg signed [7:0]   s1_zp_q;
+            reg                s1_valid_q;
+
+            always @(posedge clk or negedge rst_n) begin
+                if (!rst_n) begin
+                    s1_quot_q     <= 32'sd0;
+                    s1_round_up_q <= 1'b0;
+                    s1_raw32_q    <= 32'sd0;
+                    s1_bias_sat_q <= 1'b0;
+                    s1_quant_en_q <= 1'b0;
+                    s1_zp_q       <= 8'sd0;
+                    s1_valid_q    <= 1'b0;
+                end else begin
+                    s1_valid_q <= valid_i;
+                    if (valid_i) begin
+                        s1_quot_q     <= q0_quot;
+                        s1_round_up_q <= q0_round_up;
+                        s1_raw32_q    <= after_relu_s32;
+                        s1_bias_sat_q <= bias_sat;
+                        s1_quant_en_q <= quant_en_i;
+                        s1_zp_q       <= zero_point_i;
+                    end
+                end
+            end
+
+            // S2: 34-bit signed RNE rounding + zero_point add + INT8 clamp (registered output)
+            wire signed [33:0] q0_sum_s34   = $signed({{2{s1_quot_q[31]}}, s1_quot_q}) +
+                                              $signed({{26{s1_zp_q[7]}}, s1_zp_q}) +
+                                              (s1_round_up_q ? 34'sd1 : 34'sd0);
 
             wire               q0_hi        = !q0_sum_s34[33] && (|q0_sum_s34[32:7]);
             wire               q0_lo        =  q0_sum_s34[33] && !(&q0_sum_s34[32:7]);
-            wire               b0_hi        = !after_relu_s32[31] && (|after_relu_s32[30:7]);
-            wire               b0_lo        =  after_relu_s32[31] && !(&after_relu_s32[30:7]);
+            wire               b0_hi        = !s1_raw32_q[31] && (|s1_raw32_q[30:7]);
+            wire               b0_lo        =  s1_raw32_q[31] && !(&s1_raw32_q[30:7]);
 
-            wire signed [7:0]  next_int8    = quant_en_i ?
+            wire signed [7:0]  next_int8    = s1_quant_en_q ?
                                               (q0_hi ? 8'sd127 : (q0_lo ? -8'sd128 : q0_sum_s34[7:0])) :
-                                              (b0_hi ? 8'sd127 : (b0_lo ? -8'sd128 : after_relu_s32[7:0]));
-            wire               next_clamp   = quant_en_i ? (q0_hi || q0_lo) : (b0_hi || b0_lo);
+                                              (b0_hi ? 8'sd127 : (b0_lo ? -8'sd128 : s1_raw32_q[7:0]));
+            wire               next_clamp   = s1_quant_en_q ? (q0_hi || q0_lo) : (b0_hi || b0_lo);
 
             always @(posedge clk or negedge rst_n) begin
                 if (!rst_n) begin
@@ -59,11 +91,11 @@ module npu_ppu #(
                     out_raw32_o <= 32'sd0;
                     sat_flag_o  <= 1'b0;
                 end else begin
-                    valid_o <= valid_i;
-                    if (valid_i) begin
+                    valid_o <= s1_valid_q;
+                    if (s1_valid_q) begin
                         out_int8_o  <= next_int8;
-                        out_raw32_o <= after_relu_s32;
-                        sat_flag_o  <= bias_sat || next_clamp;
+                        out_raw32_o <= s1_raw32_q;
+                        sat_flag_o  <= s1_bias_sat_q || next_clamp;
                     end else begin
                         sat_flag_o  <= 1'b0;
                     end

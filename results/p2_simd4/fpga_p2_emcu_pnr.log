@@ -1,0 +1,293 @@
+Info: Using uarch 'gowin' for device 'GW1NSR-LV4CQN48PC6/I5'
+System.Management.Automation.RemoteException
+Info: Cell O_hpram_ck[0] not found
+Info: Cell O_hpram_ck[1] not found
+Info: Cell O_hpram_ck_n[0] not found
+Info: Cell O_hpram_ck_n[1] not found
+Info: Cell O_hpram_cs_n[0] not found
+Info: Cell O_hpram_cs_n[1] not found
+Info: Cell O_hpram_reset_n[0] not found
+Info: Cell O_hpram_reset_n[1] not found
+Info: Cell IO_hpram_dq[0] not found
+Info: Cell IO_hpram_dq[1] not found
+Info: Cell IO_hpram_dq[2] not found
+Info: Cell IO_hpram_dq[3] not found
+Info: Cell IO_hpram_dq[4] not found
+Info: Cell IO_hpram_dq[5] not found
+Info: Cell IO_hpram_dq[6] not found
+Info: Cell IO_hpram_dq[7] not found
+Info: Cell IO_hpram_dq[8] not found
+Info: Cell IO_hpram_dq[9] not found
+Info: Cell IO_hpram_dq[10] not found
+Info: Cell IO_hpram_dq[11] not found
+Info: Cell IO_hpram_dq[12] not found
+Info: Cell IO_hpram_dq[13] not found
+Info: Cell IO_hpram_dq[14] not found
+Info: Cell IO_hpram_dq[15] not found
+Info: Cell IO_hpram_rwds[0] not found
+Info: Cell IO_hpram_rwds[1] not found
+Info: Reading constraints...
+Info: Create constant nets...
+Info: Modify LUTs...
+Info: Pack IOBs...
+Info: Pack I3C IOs...
+Info: Pack MIPI IOs...
+Info: Pack diff IOBs...
+Info: Pack FFs into IO cells...
+Info: Pack IODELAY...
+Info: Pack Input Edge Monitors...
+Info: Pack IO logic...
+Info: Pack DESER16 logic...
+Info: Pack GSR...
+Info: Pack HCLK cells...
+Info: Pack DLLDLYs...
+Info: Pack wide LUTs...
+Info: Packed MUX2_LUT8:0, MUX2_LU7:0, MUX2_LUT6:0, MUX2_LUT5:0
+Info: Pack ALUs...
+Info: Pack SSRAMs...
+Info: Constrained 886 LUTFF pairs.
+Info: Pack PLL...
+Info: Pack ADC...
+Info: Pack GW JTAG...
+Info: Pack BSRAMs...
+Info: Pack DSP...
+Info: Pack INV...
+Info: Pack buffered nets...
+Info: Pack EMCU and UserFlash cells...
+Info: Pack UserFlash cells...
+Info: Pack DQCE cells...
+Info: Pack DCS cells...
+Info: Checksum: 0x45e210d3
+System.Management.Automation.RemoteException
+Info: Device utilisation:
+Info: 	                 VCC:       1/      1   100%
+Info: 	                 IOB:       5/     39    12%
+Info: 	                LUT4:    2796/   4608    60%
+Info: 	              OSER16:       0/     46     0%
+Info: 	              IDES16:       0/     46     0%
+Info: 	            IOLOGICI:       0/    124     0%
+Info: 	            IOLOGICO:       0/    124     0%
+Info: 	           MUX2_LUT5:       0/   2304     0%
+Info: 	           MUX2_LUT6:       0/   1152     0%
+Info: 	           MUX2_LUT7:       0/    576     0%
+Info: 	           MUX2_LUT8:       0/    576     0%
+Info: 	                 ALU:     202/   3456     5%
+Info: 	                 GND:       1/      1   100%
+Info: 	                 DFF:    1088/   3456    31%
+Info: 	               BSRAM:       8/     10    80%
+Info: 	              ALU54D:       0/      8     0%
+Info: 	     MULTADDALU18X18:       0/      8     0%
+Info: 	        MULTALU18X18:       0/      8     0%
+Info: 	        MULTALU36X18:       0/      8     0%
+Info: 	           MULT36X36:       0/      4     0%
+Info: 	           MULT18X18:       0/     16     0%
+Info: 	             MULT9X9:       4/     32    12%
+Info: 	              PADD18:       0/     16     0%
+Info: 	               PADD9:       0/     32     0%
+Info: 	                 GSR:       1/      1   100%
+Info: 	                OSCZ:       0/      1     0%
+Info: 	               PLLVR:       0/      2     0%
+Info: 	             GW_JTAG:       0/      1     0%
+Info: 	           FLASH256K:       1/      1   100%
+Info: 	                BUFG:       1/     17     5%
+Info: 	                DQCE:       0/     12     0%
+Info: 	                 DCS:       0/      4     0%
+Info: 	               DHCEN:       0/     18     0%
+Info: 	              CLKDIV:       0/      6     0%
+Info: 	             CLKDIV2:       0/     12     0%
+Info: 	                EMCU:       1/      1   100%
+Info: 	           MIPI_IBUF:       0/     16     0%
+Info: 	           MIPI_OBUF:       0/      8     0%
+System.Management.Automation.RemoteException
+Info: Running custom HCLK placer...
+Info: Placed 0 cells based on constraints.
+Info: Creating initial analytic placement for 2822 cells, random placement wirelen = 80269.
+Info:     at initial placer iter 0, wirelen = 567
+Info:     at initial placer iter 1, wirelen = 628
+Info:     at initial placer iter 2, wirelen = 615
+Info:     at initial placer iter 3, wirelen = 616
+Info: Running main analytical placer, max placement attempts per cell = 2114596.
+Info:     at iteration #1, type ALL: wirelen solved = 625, spread = 23468, legal = 32963; time = 0.34s
+Info:     at iteration #2, type ALL: wirelen solved = 855, spread = 20177, legal = 30409; time = 0.42s
+Info:     at iteration #3, type ALL: wirelen solved = 2079, spread = 19074, legal = 28677; time = 0.28s
+Info:     at iteration #4, type ALL: wirelen solved = 2470, spread = 19199, legal = 27963; time = 0.30s
+Info:     at iteration #5, type ALL: wirelen solved = 3491, spread = 17652, legal = 25968; time = 0.54s
+Info:     at iteration #6, type ALL: wirelen solved = 4532, spread = 16878, legal = 25646; time = 0.54s
+Info:     at iteration #7, type ALL: wirelen solved = 4717, spread = 16967, legal = 24961; time = 0.67s
+Info:     at iteration #8, type ALL: wirelen solved = 5135, spread = 16553, legal = 25154; time = 0.69s
+Info:     at iteration #9, type ALL: wirelen solved = 5824, spread = 16608, legal = 23933; time = 0.43s
+Info:     at iteration #10, type ALL: wirelen solved = 6126, spread = 15810, legal = 23728; time = 0.52s
+Info:     at iteration #11, type ALL: wirelen solved = 6398, spread = 15476, legal = 23440; time = 0.44s
+Info:     at iteration #12, type ALL: wirelen solved = 7057, spread = 16196, legal = 24542; time = 0.65s
+Info:     at iteration #13, type ALL: wirelen solved = 7437, spread = 15999, legal = 23514; time = 0.65s
+Info:     at iteration #14, type ALL: wirelen solved = 7561, spread = 15465, legal = 23330; time = 0.43s
+Info:     at iteration #15, type ALL: wirelen solved = 7724, spread = 16139, legal = 22420; time = 0.66s
+Info:     at iteration #16, type ALL: wirelen solved = 8489, spread = 15617, legal = 21881; time = 0.60s
+Info:     at iteration #17, type ALL: wirelen solved = 8705, spread = 15306, legal = 20913; time = 0.62s
+Info:     at iteration #18, type ALL: wirelen solved = 8526, spread = 15403, legal = 21393; time = 0.64s
+Info:     at iteration #19, type ALL: wirelen solved = 8832, spread = 15143, legal = 20258; time = 0.62s
+Info:     at iteration #20, type ALL: wirelen solved = 8868, spread = 14912, legal = 21024; time = 0.45s
+Info:     at iteration #21, type ALL: wirelen solved = 8888, spread = 14711, legal = 22344; time = 0.60s
+Info:     at iteration #22, type ALL: wirelen solved = 8785, spread = 15053, legal = 22247; time = 0.61s
+Info:     at iteration #23, type ALL: wirelen solved = 8897, spread = 14961, legal = 21929; time = 0.53s
+Info:     at iteration #24, type ALL: wirelen solved = 8996, spread = 15483, legal = 21572; time = 0.64s
+Info: HeAP Placer Time: 13.54s
+Info:   of which solving equations: 1.42s
+Info:   of which spreading cells: 0.18s
+Info:   of which strict legalisation: 11.40s
+System.Management.Automation.RemoteException
+Info: Running simulated annealing placer for refinement.
+Info:   at iteration #1: temp = 0.000000, timing cost = 123, wirelen = 20258
+Info:   at iteration #5: temp = 0.000000, timing cost = 91, wirelen = 18257
+Info:   at iteration #10: temp = 0.000000, timing cost = 81, wirelen = 17555
+Info:   at iteration #15: temp = 0.000000, timing cost = 84, wirelen = 17206
+Info:   at iteration #20: temp = 0.000000, timing cost = 91, wirelen = 17077
+Info:   at iteration #22: temp = 0.000000, timing cost = 89, wirelen = 17056 
+Info: SA placement time 5.73s
+System.Management.Automation.RemoteException
+Info: Max frequency for clock 'u_apb2_wb.clk': 63.87 MHz (PASS at 27.00 MHz)
+System.Management.Automation.RemoteException
+Info: Slack histogram:
+Info:  legend: times are in ps
+Info:          * represents 2 endpoint(s)
+Info:          + represents [1,2) endpoint(s)
+Info: [ 21381,  22139) |+
+Info: [ 22139,  22897) |**+
+Info: [ 22897,  23655) |*********+
+Info: [ 23655,  24413) |******************+
+Info: [ 24413,  25171) |*********************************************************+
+Info: [ 25171,  25929) |********************************+
+Info: [ 25929,  26687) |************************************************************ 
+Info: [ 26687,  27445) |*************+
+Info: [ 27445,  28203) |************+
+Info: [ 28203,  28961) |********************************************+
+Info: [ 28961,  29719) |********************************************+
+Info: [ 29719,  30477) |**************************************** 
+Info: [ 30477,  31235) |***********************+
+Info: [ 31235,  31993) |**************************************+
+Info: [ 31993,  32751) |************************************+
+Info: [ 32751,  33509) |**************+
+Info: [ 33509,  34267) |*****************************+
+Info: [ 34267,  35025) |*****************************************+
+Info: [ 35025,  35783) |*****************************+
+Info: [ 35783,  36541) |******************+
+Info: Checksum: 0xa7800100
+Info: Routing globals...
+Info:     'u_apb2_wb.clk' net was routed.
+Info:     'cpu_APBTARGEXP2PRDATA_11_DFFCE_Q_D_LUT3_F_I2_LUT4_F_I3_DFFCE_Q_D_LUT3_F_I2_LUT3_F_I2_DFFCE_D_Q_ALU_I1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT4_I1_F_LUT4_I3_F_LUT4_I3_F_LUT3_I2_F_LUT3_I2_F[1]' is routed using segments.
+Info:     'cpu_APBTARGEXP2PRDATA_11_DFFCE_Q_D_LUT3_F_I2_LUT4_F_I3_DFFCE_Q_D_LUT3_F_I2_LUT3_F_I2_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I1_DFFCE_Q_D_LUT4_I0_F_DFFC_Q_D_LUT4_F_I1_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT4_I2_F_DFFC_D_Q_LUT4_I0_I1[2]' is routed using segments.
+Info:     'apb_pwrite_DFFCE_D_Q_LUT3_I2_F[1]' is routed using segments.
+Info:     'apb_pwrite_DFFCE_D_Q_LUT3_I2_1_F' is routed using segments.
+Info:     'cpu_APBTARGEXP2PRDATA_11_DFFCE_Q_D_LUT3_F_I2_LUT4_F_I3_DFFCE_Q_D_LUT3_F_I2_LUT3_F_I2_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I1_DFFCE_Q_D_LUT4_I0_F_DFFC_Q_D_LUT4_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT4_I1_F_DFFC_D_Q_LUT4_I0_F_LUT3_F_I0_LUT4_I0_F_LUT4_I3_F_LUT4_I3_1_F_LUT4_F_I1_LUT4_I3_F' is routed using segments.
+Info:     'apb_pwrite_DFFCE_D_Q_LUT2_I0_F[0]' is routed using segments.
+Info:     'cpu_APBTARGEXP2PRDATA_10_DFFCE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_DFFCE_Q_D_LUT4_F_I3_LUT4_F_1_I0_DFFC_Q_D_LUT4_F_I3[1]' is routed using segments.
+Info:     'cpu_APBTARGEXP2PREADY_DFFCE_Q_D_LUT2_F_I1_LUT3_F_I1_LUT3_I1_F[2]' is routed using segments.
+System.Management.Automation.RemoteException
+Info: Routing..
+Info: Setting up routing queue.
+Info: Routing 13050 arcs.
+Info:            |   (re-)routed arcs  |   delta    | remaining|       time spent     |
+Info:    IterCnt |  w/ripup   wo/ripup |  w/r  wo/r |      arcs| batch(sec) total(sec)|
+Info:       1000 |       27        972 |   27   972 |     12085|       0.53       0.53|
+Info:       2000 |       58       1941 |   31   969 |     11119|       0.44       0.97|
+Info:       3000 |      139       2860 |   81   919 |     10244|       0.62       1.59|
+Info:       4000 |      222       3777 |   83   917 |      9398|       0.74       2.33|
+Info:       5000 |      395       4604 |  173   827 |      8637|       0.76       3.09|
+Info:       6000 |      552       5447 |  157   843 |      7893|       0.83       3.92|
+Info:       7000 |      700       6267 |  148   820 |      7100|       0.92       4.84|
+Info:       8000 |      836       7127 |  136   860 |      6274|       1.01       5.85|
+Info:       9000 |     1037       7894 |  201   767 |      5564|       0.73       6.58|
+Info:      10000 |     1208       8679 |  171   785 |      4845|       0.96       7.54|
+Info:      11000 |     1362       9493 |  154   814 |      4067|       1.01       8.55|
+Info:      12000 |     1581      10241 |  219   748 |      3424|       1.06       9.61|
+Info:      13000 |     1827      10995 |  246   754 |      2770|       0.86      10.46|
+Info:      14000 |     1951      11867 |  124   872 |      1963|       1.06      11.52|
+Info:      15000 |     2088      12729 |  137   862 |      1154|       1.35      12.87|
+Info:      16000 |     2375      13440 |  287   711 |       648|       1.72      14.59|
+Info:      17000 |     2621      14192 |  246   752 |        42|       1.82      16.41|
+Info:      17127 |     2673      14267 |   52    75 |         0|       0.23      16.64|
+Info: Routing complete.
+Info: Router1 time 16.64s
+Info: Checksum: 0x8bdb4216
+System.Management.Automation.RemoteException
+Info: Critical path report for clock 'u_apb2_wb.clk' (posedge -> posedge):
+Info:       type curr  total name
+Info:   clk-to-q  0.46  0.46 Source cpu_APBTARGEXP2PRDATA_11_DFFCE_Q_D_LUT3_F_I2_LUT4_F_I3_DFFCE_Q_D_LUT3_F_I2_LUT3_F_I2_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I1_DFFCE_Q_D_LUT4_I0_F_DFFC_Q_D_LUT4_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT4_I1_F_DFFC_D_Q_LUT4_I0_F_LUT3_F_I0_LUT4_I0_F_LUT4_I3_I2_LUT3_I1_F_DFFCE_D_Q_ALU_I1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_LUT4_I3_I1_LUT3_I1_F_DFFCE_D.Q
+Info:    routing  0.51  0.97 Net cpu_APBTARGEXP2PRDATA_11_DFFCE_Q_D_LUT3_F_I2_LUT4_F_I3_DFFCE_Q_D_LUT3_F_I2_LUT3_F_I2_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I1_DFFCE_Q_D_LUT4_I0_F_DFFC_Q_D_LUT4_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT4_I1_F_DFFC_D_Q_LUT4_I0_F_LUT3_F_I0_LUT4_I0_F_LUT4_I3_I2_LUT3_I1_F_DFFCE_D_Q_ALU_I1_1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_LUT2_I1_F[0] (4,3) -> (4,4)
+Info:                          Sink cpu_APBTARGEXP2PRDATA_27_DFFCE_Q_D_LUT4_F_I3_LUT4_F_I3_DFFCE_Q_D_LUT2_F_I1_LUT4_F_I0_LUT3_I0_F_DFFC_Q_D_LUT2_F_I1_LUT3_I2_F_DFFC_D_Q_LUT3_F.I1
+Info:                          Defined in:
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  1.10  2.07 Source cpu_APBTARGEXP2PRDATA_27_DFFCE_Q_D_LUT4_F_I3_LUT4_F_I3_DFFCE_Q_D_LUT2_F_I1_LUT4_F_I0_LUT3_I0_F_DFFC_Q_D_LUT2_F_I1_LUT3_I2_F_DFFC_D_Q_LUT3_F.F
+Info:    routing  0.43  2.50 Net cpu_APBTARGEXP2PRDATA_11_DFFCE_Q_D_LUT3_F_I2_LUT4_F_I3_DFFCE_Q_D_LUT3_F_I2_LUT3_F_I2_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I1_DFFCE_Q_D_LUT4_I0_F_DFFC_Q_D_LUT4_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT4_I1_F_DFFC_D_Q_LUT4_I0_F_LUT3_F_I0_LUT4_I0_F_LUT4_I3_F[1] (4,4) -> (3,4)
+Info:                          Sink cpu_APBTARGEXP2PRDATA_27_DFFCE_Q_D_LUT4_F_I3_LUT4_F_I3_DFFCE_Q_D_LUT2_F_I1_LUT4_F_I0_LUT3_I0_F_DFFC_Q_D_LUT2_F_I1_LUT3_I2_F_DFFC_D_Q_LUT2_I1.I1
+Info:                          Defined in:
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  1.10  3.60 Source cpu_APBTARGEXP2PRDATA_27_DFFCE_Q_D_LUT4_F_I3_LUT4_F_I3_DFFCE_Q_D_LUT2_F_I1_LUT4_F_I0_LUT3_I0_F_DFFC_Q_D_LUT2_F_I1_LUT3_I2_F_DFFC_D_Q_LUT2_I1.F
+Info:    routing  0.96  4.56 Net apb_pwrite_DFFCE_D_Q_LUT2_I0_F[0] (3,4) -> (3,7)
+Info:                          Sink apb_pwrite_DFFCE_D_Q_LUT3_F.I2
+Info:                          Defined in:
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.82  5.38 Source apb_pwrite_DFFCE_D_Q_LUT3_F.F
+Info:    routing  0.34  5.72 Net apb_pwrite_DFFCE_D_Q[2] (3,7) -> (3,7)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b2.0.0_WREA_LUT2_F_I0_DFFPE_Q_D_LUT2_F_I1_LUT2_I1_1_F_DFFPE_D_Q_LUT3_F_I2_LUT3_F.I2
+Info:                          Defined in:
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.82  6.55 Source u_npu.u_sram.gen_reg_mem.mem_b2.0.0_WREA_LUT2_F_I0_DFFPE_Q_D_LUT2_F_I1_LUT2_I1_1_F_DFFPE_D_Q_LUT3_F_I2_LUT3_F.F
+Info:    routing  2.27  8.82 Net u_npu.u_sram.gen_reg_mem.mem_b2.0.0_WREA_LUT2_F_I0_DFFPE_Q_D_LUT2_F_I1_LUT2_I1_1_F_DFFPE_D_Q_LUT3_F_I2[2] (3,7) -> (9,12)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b2.0.0_WREA_LUT2_F_I0_DFFPE_Q_D_LUT2_F_I1_LUT2_I1_1_F_DFFPE_D_Q_LUT3_F.I2
+Info:                          Defined in:
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.82  9.64 Source u_npu.u_sram.gen_reg_mem.mem_b2.0.0_WREA_LUT2_F_I0_DFFPE_Q_D_LUT2_F_I1_LUT2_I1_1_F_DFFPE_D_Q_LUT3_F.F
+Info:    routing  2.12  11.76 Net u_npu.u_sram.gen_reg_mem.mem_b1.0.0_WREA_LUT2_F_I0[1] (9,12) -> (16,15)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b2.0.0_WREA_LUT2_F_I0_LUT2_I0.I1
+Info:                          Defined in:
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  1.10  12.86 Source u_npu.u_sram.gen_reg_mem.mem_b2.0.0_WREA_LUT2_F_I0_LUT2_I0.F
+Info:    routing  1.92  14.78 Net u_npu.u_sram.gen_reg_mem.mem_b2.0.0_WREA_LUT2_F_I0_LUT2_I0_F[1] (16,15) -> (19,12)
+Info:                          Sink cpu_APBTARGEXP2PRDATA_16_DFFCE_Q_D_LUT3_F_I2_LUT4_F_I3_LUT3_F_I1_DFFCE_Q_D_LUT4_F_I3_LUT4_F_2_I3_LUT2_F_I0_LUT2_F.I1
+Info:                          Defined in:
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  1.10  15.88 Source cpu_APBTARGEXP2PRDATA_16_DFFCE_Q_D_LUT3_F_I2_LUT4_F_I3_LUT3_F_I1_DFFCE_Q_D_LUT4_F_I3_LUT4_F_2_I3_LUT2_F_I0_LUT2_F.F
+Info:    routing  0.94  16.82 Net cpu_APBTARGEXP2PRDATA_16_DFFCE_Q_D_LUT3_F_I2_LUT4_F_I3_LUT3_F_I1_DFFCE_Q_D_LUT4_F_I3_LUT4_F_2_I3_LUT2_F_I0[3] (19,12) -> (20,13)
+Info:                          Sink cpu_APBTARGEXP2PRDATA_22_DFFCE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_DFFCE_Q_D_LUT4_F_I3_LUT4_F_1_I3_LUT4_F_1_I0_DFFC_Q_D_LUT4_F_I3_LUT4_F.I3
+Info:                          Defined in:
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.62  17.45 Source cpu_APBTARGEXP2PRDATA_22_DFFCE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_DFFCE_Q_D_LUT4_F_I3_LUT4_F_1_I3_LUT4_F_1_I0_DFFC_Q_D_LUT4_F_I3_LUT4_F.F
+Info:    routing  0.34  17.79 Net cpu_APBTARGEXP2PRDATA_22_DFFCE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_DFFCE_Q_D_LUT4_F_I3_LUT4_F_1_I3_LUT4_F_1_I0_DFFC_Q_D_LUT4_F_I3[3] (20,13) -> (20,13)
+Info:                          Sink cpu_APBTARGEXP2PRDATA_22_DFFCE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_DFFCE_Q_D_LUT4_F_I3_LUT4_F_1_I3_LUT4_F_1_I0_DFFC_Q_D_LUT4_F.I3
+Info:                          Defined in:
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.62  18.41 Source cpu_APBTARGEXP2PRDATA_22_DFFCE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_DFFCE_Q_D_LUT4_F_I3_LUT4_F_1_I3_LUT4_F_1_I0_DFFC_Q_D_LUT4_F.F
+Info:    routing  0.00  18.41 Net cpu_APBTARGEXP2PRDATA_22_DFFCE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_DFFCE_Q_D_LUT4_F_I3_LUT4_F_1_I3_LUT4_F_1_I0_DFFC_Q_D (20,13) -> (20,13)
+Info:                          Sink cpu_APBTARGEXP2PRDATA_22_DFFCE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_DFFCE_Q_D_LUT4_F_I3_LUT4_F_1_I3_LUT4_F_1_I0_DFFC_Q.D
+Info:      setup  0.40  18.81 Source cpu_APBTARGEXP2PRDATA_22_DFFCE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_DFFCE_Q_D_LUT4_F_I3_LUT4_F_1_I3_LUT4_F_1_I0_DFFC_Q.D
+Info: 8.97 ns logic, 9.85 ns routing
+System.Management.Automation.RemoteException
+Info: Max frequency for clock 'u_apb2_wb.clk': 53.16 MHz (PASS at 27.00 MHz)
+System.Management.Automation.RemoteException
+Info: Slack histogram:
+Info:  legend: times are in ps
+Info:          * represents 3 endpoint(s)
+Info:          + represents [1,3) endpoint(s)
+Info: [ 18225,  19095) |***************************************+
+Info: [ 19095,  19965) |************************************************************ 
+Info: [ 19965,  20835) |*************************************+
+Info: [ 20835,  21705) |***************+
+Info: [ 21705,  22575) |*******+
+Info: [ 22575,  23445) |+
+Info: [ 23445,  24315) |****+
+Info: [ 24315,  25185) |****************+
+Info: [ 25185,  26055) |*************************+
+Info: [ 26055,  26925) |************************+
+Info: [ 26925,  27795) |*********************************+
+Info: [ 27795,  28665) |**************************+
+Info: [ 28665,  29535) |***************+
+Info: [ 29535,  30405) |**********************+
+Info: [ 30405,  31275) |*********************************+
+Info: [ 31275,  32145) |*****************+
+Info: [ 32145,  33015) |***********************+
+Info: [ 33015,  33885) |************************************+
+Info: [ 33885,  34755) |**********************+
+Info: [ 34755,  35625) |******+
+System.Management.Automation.RemoteException
+Info: Program finished normally.
