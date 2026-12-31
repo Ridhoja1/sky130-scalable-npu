@@ -8,6 +8,9 @@
 *.fs
 results/*/fpga_*_pnr.json
 results/*/fpga_*.json
+results/*/fpga_*_synth.log
+results/*/*_viz.json
+results/*/*.tmp.json
 results/*/librelane_flow.log
 runs/
 .superpowers/

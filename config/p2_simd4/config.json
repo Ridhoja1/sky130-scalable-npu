@@ -1,0 +1,70 @@
+{
+  "DESIGN_NAME": "npu_p2_simd4_ppu",
+  "VERILOG_FILES": [
+    "dir::../../rtl/common/npu_sram_wrap.v",
+    "dir::../../rtl/common/npu_ppu.v",
+    "dir::../../rtl/common/wb_csr_p2.v",
+    "dir::../../rtl/p2_simd4/npu_p2_simd4_ppu.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 25.0,
+  "PNR_SDC_FILE": "dir::constraints.sdc",
+  "SIGNOFF_SDC_FILE": "dir::constraints.sdc",
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [0, 0, 760, 720],
+  "CORE_AREA": [16.1, 16.32, 743.82, 704.48],
+  "PL_TARGET_DENSITY_PCT": 58,
+  "RT_MAX_LAYER": "met4",
+  "PDN_MULTILAYER": true,
+  "PDN_VERTICAL_LAYER": "met4",
+  "PDN_HORIZONTAL_LAYER": "met5",
+  "VDD_NETS": ["vccd1"],
+  "GND_NETS": ["vssd1"],
+  "VERILOG_POWER_DEFINE": "USE_POWER_PINS",
+  "PDN_MACRO_CONNECTIONS": [
+    "u_sram\\.gen_openram\\.u_openram vccd1 vssd1 vccd1 vssd1"
+  ],
+  "PDN_HORIZONTAL_HALO": 10,
+  "PDN_VERTICAL_HALO": 10,
+  "FP_MACRO_HORIZONTAL_HALO": 10,
+  "FP_MACRO_VERTICAL_HALO": 10,
+  "MACROS": {
+    "sky130_sram_1kbyte_1rw1r_32x256_8": {
+      "gds": [
+        "pdk_dir::libs.ref/sky130_sram_macros/gds/sky130_sram_1kbyte_1rw1r_32x256_8.gds"
+      ],
+      "lef": [
+        "pdk_dir::libs.ref/sky130_sram_macros/lef/sky130_sram_1kbyte_1rw1r_32x256_8.lef"
+      ],
+      "vh": [
+        "dir::sky130_sram_1kbyte_1rw1r_32x256_8_bb.v"
+      ],
+      "lib": {
+        "*": [
+          "pdk_dir::libs.ref/sky130_sram_macros/lib/sky130_sram_1kbyte_1rw1r_32x256_8_TT_1p8V_25C.lib"
+        ]
+      },
+      "spice": [
+        "pdk_dir::libs.ref/sky130_sram_macros/spice/sky130_sram_1kbyte_1rw1r_32x256_8.spice"
+      ],
+      "instances": {
+        "u_sram.gen_openram.u_openram": {
+          "location": [140.3, 261.12],
+          "orientation": "N"
+        }
+      }
+    }
+  },
+  "GRT_ALLOW_CONGESTION": false,
+  "RUN_POST_GRT_DESIGN_REPAIR": false,
+  "RUN_POST_GRT_RESIZER_TIMING": true,
+  "PRIMARY_GDSII_STREAMOUT_TOOL": "klayout",
+  "MAGIC_DRC_USE_GDS": true,
+  "MAGIC_DRC_MAGLEFS": [
+    "pdk_dir::libs.ref/sky130_sram_macros/maglef/sky130_sram_1kbyte_1rw1r_32x256_8.mag"
+  ],
+  "RUN_LINTER": true,
+  "RUN_KLAYOUT_DRC": true,
+  "RUN_MAGIC_DRC": true,
+  "RUN_LVS": true
+}

@@ -11,6 +11,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -38,7 +39,39 @@ PHASE_SPECS = {
         "expected_cases": 110,
         "config": "config/p1_mac32/config.json",
         "results_dir": "results/p1_mac32",
-    }
+        "pdn_multilayer": False,
+    },
+    "p2": {
+        "name": "p2_simd4",
+        "top": "npu_p2_simd4_ppu",
+        "rtl": [
+            "rtl/common/npu_sram_wrap.v",
+            "rtl/common/npu_ppu.v",
+            "rtl/common/wb_csr_p2.v",
+            "rtl/p2_simd4/npu_p2_simd4_ppu.v",
+        ],
+        "unit_tbs": [
+            (["rtl/common/npu_sram_wrap.v", "tb/tb_sram_wrap.v"], "TB_SRAM_WRAP_PASS"),
+            (["rtl/common/npu_ppu.v", "tb/tb_npu_ppu.v"], "TB_NPU_PPU_PASS"),
+            (["rtl/common/wb_csr_p2.v", "tb/tb_wb_csr_p2.v"], "TB_WB_CSR_P2_PASS"),
+        ],
+        "golden_script": "tb/golden_p2.py",
+        "main_tb": "tb/tb_p2_simd4_ppu.v",
+        "pass_marker": "TB_P2_SIMD4_PASS",
+        "expected_cases": None,
+        "blackbox_v": "config/p2_simd4/sky130_sram_1kbyte_1rw1r_32x256_8_bb.v",
+        "openram_sim_v": "sky130A/libs.ref/sky130_sram_macros/verilog/sky130_sram_1kbyte_1rw1r_32x256_8.v",
+        "openram_lib": "sky130A/libs.ref/sky130_sram_macros/lib/sky130_sram_1kbyte_1rw1r_32x256_8_TT_1p8V_25C.lib",
+        "config": "config/p2_simd4/config.json",
+        "results_dir": "results/p2_simd4",
+        "pdn_multilayer": True,
+        "magic_drc_use_gds": True,
+        "magic_drc_maglefs": [
+            "pdk_dir::libs.ref/sky130_sram_macros/maglef/sky130_sram_1kbyte_1rw1r_32x256_8.mag"
+        ],
+        "klayout_drc_full_gds": True,
+        "primary_gdsii_streamout_tool": "klayout",
+    },
 }
 
 
@@ -118,7 +151,7 @@ def run_cmd(cmd: list[str], cwd: Path = ROOT, env: dict[str, str] | None = None,
     print("RUN:", " ".join(cmd), flush=True)
     if stream:
         lines: list[str] = []
-        proc = subprocess.Popen(cmd, cwd=str(cwd), env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1)
+        proc = subprocess.Popen(cmd, cwd=str(cwd), env=env, text=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1)
         assert proc.stdout is not None
         for line in proc.stdout:
             lines.append(line)
@@ -130,14 +163,34 @@ def run_cmd(cmd: list[str], cwd: Path = ROOT, env: dict[str, str] | None = None,
             print(out[-4000:], flush=True)
             raise RuntimeError(f"Command failed (exit={rc}): {' '.join(cmd)}")
         return subprocess.CompletedProcess(cmd, rc, out, "")
-    proc = subprocess.run(cmd, cwd=str(cwd), env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    proc = subprocess.run(cmd, cwd=str(cwd), env=env, text=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if proc.returncode != 0 and check:
         print(proc.stdout[-4000:], flush=True)
         raise RuntimeError(f"Command failed (exit={proc.returncode}): {' '.join(cmd)}")
     return proc
 
 
-def run_sim(spec: dict, runner: list[str]) -> dict:
+def _prepare_openram_sim_v(src: Path, work_tmp: Path) -> Path:
+    """Create a /tmp-only simulation copy of the OpenRAM PDK model with timescale
+    and mem[] hoisted above the always blocks that reference it (no PDK edits)."""
+    text = src.read_text(encoding="utf-8")
+    decl = "reg [DATA_WIDTH-1:0]    mem [0:RAM_DEPTH-1];"
+    if decl not in text:
+        raise RuntimeError(f"Expected mem[] declaration not found in {src}")
+    text = text.replace(decl, "// mem[] hoisted above posedge always blocks in /tmp copy", 1)
+    anchor = "  reg  csb0_reg;"
+    if anchor not in text:
+        raise RuntimeError(f"Expected hoist anchor not found in {src}")
+    text = text.replace(anchor, f"  {decl}\n{anchor}", 1)
+    text = text.replace("parameter VERBOSE = 1 ;", "parameter VERBOSE = 0 ;", 1)
+    if "`timescale" not in text:
+        text = "`timescale 1ns / 1ps\n" + text
+    dst = work_tmp / "sky130_sram_1kbyte_1rw1r_32x256_8_sim.v"
+    dst.write_text(text, encoding="utf-8")
+    return dst
+
+
+def run_sim(spec: dict, runner: list[str], pdk_root: Path | None = None) -> dict:
     res_dir = ROOT / spec["results_dir"]
     res_dir.mkdir(parents=True, exist_ok=True)
     work_tmp = Path("/tmp") / f"npu_{spec['name']}_sim"
@@ -155,6 +208,67 @@ def run_sim(spec: dict, runner: list[str]) -> dict:
         if marker not in proc.stdout:
             raise RuntimeError(f"Unit TB missing marker {marker}:\n{proc.stdout}")
 
+    log_chunks: list[str] = []
+    if spec["name"] == "p2_simd4":
+        tb_mod = Path(spec["main_tb"]).stem
+        # 1) DFF mode (PPU_MODE=0 Lite and PPU_MODE=1 Full TFLite)
+        sim_cases = 0
+        for ppu_mode in (0, 1):
+            dff_vvp = work_tmp / f"sim_{spec['name']}_dff_m{ppu_mode}.vvp"
+            run_cmd(
+                iverilog_cmd
+                + [
+                    "-g2012",
+                    f"-P{tb_mod}.MEM_TYPE=\"DFF\"",
+                    f"-P{tb_mod}.PPU_MODE={ppu_mode}",
+                    f"-P{tb_mod}.VCD_ENABLE=0",
+                    "-o",
+                    str(dff_vvp),
+                ]
+                + spec["rtl"]
+                + [spec["main_tb"]]
+            )
+            proc = run_cmd(vvp_cmd + [str(dff_vvp)])
+            print(proc.stdout.strip(), flush=True)
+            if spec["pass_marker"] not in proc.stdout:
+                raise RuntimeError(f"DFF PPU_MODE={ppu_mode} TB missing '{spec['pass_marker']}'")
+            log_chunks.append(f"=== DFF PPU_MODE={ppu_mode} ===\n{proc.stdout}")
+            m = re.search(r"total_cases=(\d+)", proc.stdout)
+            if m:
+                sim_cases = int(m.group(1))
+
+        # 2) OpenRAM behavioral macro mode (MEM_TYPE="OPENRAM", PPU_MODE=1)
+        openram_v = (pdk_root / spec["openram_sim_v"]) if (pdk_root and spec.get("openram_sim_v")) else None
+        openram_pass = False
+        if openram_v and openram_v.is_file():
+            openram_sim_v = _prepare_openram_sim_v(openram_v, work_tmp)
+            or_vvp = work_tmp / f"sim_{spec['name']}_openram_m1.vvp"
+            run_cmd(
+                iverilog_cmd
+                + [
+                    "-g2012",
+                    f"-P{tb_mod}.MEM_TYPE=\"OPENRAM\"",
+                    f"-P{tb_mod}.PPU_MODE=1",
+                    f"-P{tb_mod}.VCD_ENABLE=0",
+                    "-o",
+                    str(or_vvp),
+                ]
+                + spec["rtl"]
+                + [spec["main_tb"], str(openram_sim_v)]
+            )
+            proc = run_cmd(vvp_cmd + [str(or_vvp)])
+            tail = "\n".join(proc.stdout.splitlines()[-40:])
+            print(tail, flush=True)
+            if spec["pass_marker"] not in proc.stdout:
+                raise RuntimeError(f"OPENRAM TB missing '{spec['pass_marker']}'")
+            log_chunks.append(f"=== OPENRAM PPU_MODE=1 ===\n{tail}\n")
+            openram_pass = True
+        else:
+            raise RuntimeError(f"OpenRAM behavioral model not found: {openram_v}")
+
+        (res_dir / "sim_output.log").write_text("\n".join(log_chunks), encoding="utf-8")
+        return {"sim_pass": True, "sim_openram_pass": openram_pass, "sim_cases": sim_cases}
+
     main_vvp = work_tmp / f"sim_{spec['name']}.vvp"
     run_cmd(iverilog_cmd + ["-g2012", "-o", str(main_vvp)] + spec["rtl"] + [spec["main_tb"]])
     proc = run_cmd(vvp_cmd + [str(main_vvp)])
@@ -164,6 +278,88 @@ def run_sim(spec: dict, runner: list[str]) -> dict:
     (res_dir / "sim_output.log").write_text(proc.stdout, encoding="utf-8")
 
     return {"sim_pass": True, "sim_cases": spec["expected_cases"]}
+
+
+def _collapse_wide_regfiles_for_svg(src_json: Path, dst_json: Path) -> None:
+    """Collapse expanded 16x32-bit register-array read/write cones (512-bit $pmux)
+    into named blackbox blocks so netlistsvg avoids FlatModule.js stack overflow
+    and produces a readable architectural schematic. Raw Yosys JSON stays untouched."""
+    data = json.loads(src_json.read_text(encoding="utf-8"))
+    for mod in list(data.get("modules", {}).values()):
+        cells = mod.get("cells", {})
+        wide_pmux = {
+            k: v
+            for k, v in cells.items()
+            if v.get("type") == "$pmux" and len(v.get("connections", {}).get("B", [])) >= 256
+        }
+        if not wide_pmux:
+            continue
+        reg_bits: set[int] = set()
+        for v in wide_pmux.values():
+            reg_bits.update(v["connections"]["B"])
+        to_drop = set(wide_pmux.keys())
+        for k, v in cells.items():
+            if v.get("type") in ("$adffe", "$adff", "$dff", "$dffe"):
+                q = set(v.get("connections", {}).get("Q", []))
+                if q and q.issubset(reg_bits):
+                    to_drop.add(k)
+        # Iteratively prune dead byte-lane write-mux & index-decode cones feeding dropped regs
+        for _ in range(24):
+            needed_bits: set[int] = set()
+            for p in mod.get("ports", {}).values():
+                needed_bits.update(p.get("bits", []))
+            for k, v in cells.items():
+                if k in to_drop:
+                    continue
+                for pname, bits in v.get("connections", {}).items():
+                    if v.get("port_directions", {}).get(pname) in ("input", "inout"):
+                        needed_bits.update(bits)
+            changed = False
+            for k, v in cells.items():
+                if k in to_drop or v.get("type") not in ("$mux", "$reduce_and", "$eq", "$logic_and"):
+                    continue
+                outs: set[int] = set()
+                for pname, bits in v.get("connections", {}).items():
+                    if v.get("port_directions", {}).get(pname) == "output":
+                        outs.update(bits)
+                if outs and outs.isdisjoint(needed_bits):
+                    to_drop.add(k)
+                    changed = True
+            if not changed:
+                break
+        for k in to_drop:
+            del cells[k]
+        for idx, (pname, pmux) in enumerate(wide_pmux.items()):
+            src = pmux.get("attributes", {}).get("src", "")
+            is_bias = ":94." in src or ":95." in src
+            label = (
+                "bias_tbl_16x32_host"
+                if ":94." in src
+                else ("bias_tbl_16x32_core" if ":95." in src else "out_buf_16x32")
+            )
+            mod_type = "REGFILE_16x32_BIAS" if is_bias else "REGFILE_16x32_OUT"
+            if mod_type not in data["modules"]:
+                data["modules"][mod_type] = {
+                    "attributes": {"blackbox": "00000000000000000000000000000001"},
+                    "ports": {
+                        "raddr": {"direction": "input", "bits": [2, 3, 4, 5]},
+                        "rdata": {"direction": "output", "bits": list(range(6, 38))},
+                    },
+                    "cells": {},
+                    "netnames": {},
+                }
+            cells[f"u_{label}"] = {
+                "hide_name": 0,
+                "type": mod_type,
+                "parameters": {},
+                "attributes": {"src": src},
+                "port_directions": {"raddr": "input", "rdata": "output"},
+                "connections": {
+                    "raddr": pmux["connections"]["S"][:4],
+                    "rdata": pmux["connections"]["Y"],
+                },
+            }
+    dst_json.write_text(json.dumps(data), encoding="utf-8")
 
 
 def run_rtl_svg(spec: dict, runner: list[str]) -> dict:
@@ -176,13 +372,31 @@ def run_rtl_svg(spec: dict, runner: list[str]) -> dict:
     json_rel = f"{spec['results_dir']}/rtl_{spec['name']}.json"
     svg_rel = f"{spec['results_dir']}/rtl_{spec['name']}.svg"
     rtl_files = " ".join(spec["rtl"])
-    yosys_script = f"read_verilog -sv {rtl_files}; prep -top {spec['top']}; opt; write_json {json_rel}"
+    if spec.get("blackbox_v"):
+        bb_rel = spec["blackbox_v"]
+        yosys_script = (
+            f"read_verilog -lib {bb_rel}; read_verilog -sv {rtl_files}; "
+            f"prep -top {spec['top']}; opt; write_json {json_rel}"
+        )
+    else:
+        yosys_script = f"read_verilog -sv {rtl_files}; prep -top {spec['top']}; opt; write_json {json_rel}"
     run_cmd((runner + ["yosys"] if runner else ["yosys"]) + ["-p", yosys_script])
 
-    if shutil.which("npx"):
-        run_cmd(["npx", "-y", "netlistsvg", json_rel, "-o", svg_rel])
-    elif shutil.which("netlistsvg"):
-        run_cmd(["netlistsvg", json_rel, "-o", svg_rel])
+    netlist_input_rel = json_rel
+    viz_tmp_path: Path | None = None
+    if spec.get("blackbox_v"):
+        viz_tmp_path = res_dir / f".rtl_{spec['name']}_viz.tmp.json"
+        _collapse_wide_regfiles_for_svg(json_out, viz_tmp_path)
+        netlist_input_rel = f"{spec['results_dir']}/{viz_tmp_path.name}"
+
+    try:
+        if shutil.which("npx"):
+            run_cmd(["npx", "-y", "netlistsvg", netlist_input_rel, "-o", svg_rel])
+        elif shutil.which("netlistsvg"):
+            run_cmd(["netlistsvg", netlist_input_rel, "-o", svg_rel])
+    finally:
+        if viz_tmp_path and viz_tmp_path.exists():
+            viz_tmp_path.unlink()
 
     if svg_out.is_file():
         # Full-frame rasterization via resvg-py (avoids headless Chrome clipping)
@@ -207,8 +421,14 @@ def run_gds(spec: dict, runner: list[str], pdk_root: Path) -> dict:
     res_dir.mkdir(parents=True, exist_ok=True)
     top = spec["top"]
 
-    # Run LibreLane on native Linux filesystem (fast on both WSL2 & Colab)
-    work_dir = Path("/tmp") / f"librelane_{spec['name']}"
+    # Run LibreLane on native Linux filesystem (persistent under WSL2 yekvo_runtime/work, /tmp on Colab)
+    persist_root = Path("/home/ridhojati/yekvo_runtime")
+    if persist_root.is_dir():
+        work_base = persist_root / "work"
+        work_base.mkdir(parents=True, exist_ok=True)
+        work_dir = work_base / f"librelane_{spec['name']}"
+    else:
+        work_dir = Path("/tmp") / f"librelane_{spec['name']}"
     if work_dir.exists():
         shutil.rmtree(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -308,19 +528,31 @@ def run_gds(spec: dict, runner: list[str], pdk_root: Path) -> dict:
     stdcells = int(metrics.get("design__instance__count__stdcell", 0))
     die_area = float(metrics.get("design__die__area", 0.0))
 
-    if any(x != 0 for x in [magic_drc, klayout_drc, route_drc, lvs_err, ant_err]):
+    # Count any non-empty power-grid error reports produced by OpenROAD pdngen
+    pdn_grid_errors = 0
+    for rpt in run_dir.rglob("*-grid-errors.rpt"):
+        txt = rpt.read_text(encoding="utf-8", errors="replace").strip()
+        if txt:
+            pdn_grid_errors += len(txt.splitlines())
+            print(f"PDN_GRID_ERROR_RPT {rpt.name}:\n{txt[:1000]}", flush=True)
+
+    if any(x != 0 for x in [magic_drc, klayout_drc, route_drc, lvs_err, ant_err, pdn_grid_errors]):
         raise RuntimeError(
             f"Sign-off gate FAILED: magic_drc={magic_drc}, klayout_drc={klayout_drc}, "
-            f"route_drc={route_drc}, lvs={lvs_err}, antenna={ant_err}"
+            f"route_drc={route_drc}, lvs={lvs_err}, antenna={ant_err}, pdn_grid={pdn_grid_errors}"
         )
-    if worst_setup is None or worst_setup < 0 or worst_hold is None or worst_hold < 0:
+    if worst_setup is None or worst_setup <= 0 or worst_hold is None or worst_hold < 0:
         raise RuntimeError(f"Timing sign-off FAILED: worst_setup={worst_setup}, worst_hold={worst_hold}")
+    if len(setup_slacks) < 9:
+        raise RuntimeError(f"Timing sign-off FAILED: expected 9 PVT corners, got {len(setup_slacks)}")
 
+    macro_count = int(metrics.get("design__instance__count__macros", 0))
     return {
         "die_bbox_um": metrics.get("design__die__bbox"),
         "die_area_um2": round(die_area, 2),
         "die_area_mm2": round(die_area / 1e6, 5),
         "stdcell_count": stdcells,
+        "macro_count": macro_count,
         "core_util_pct": round(float(metrics.get("design__instance__utilization__stdcell", 0.0)) * 100.0, 2),
         "wirelength_um": int(metrics.get("route__wirelength", 0)),
         "via_count": int(metrics.get("route__vias", 0)),
@@ -335,6 +567,7 @@ def run_gds(spec: dict, runner: list[str], pdk_root: Path) -> dict:
         "route_drc": route_drc,
         "lvs_errors": lvs_err,
         "antenna_violations": ant_err,
+        "power_grid_errors": pdn_grid_errors,
         "oas_path": f"{spec['results_dir']}/{top}.oas",
         "gds_png_path": f"{spec['results_dir']}/{top}_gds_hd.png",
     }
@@ -352,7 +585,7 @@ def main() -> None:
     manifest_path = res_dir / "evidence_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
 
-    require_pdk = args.mode in ("gds", "all")
+    require_pdk = args.mode in ("gds", "all") or (args.phase == "p2" and args.mode == "sim")
     runtime_env, runner, pdk_root = detect_runtime(require_pdk=require_pdk)
     liberty = pdk_root / "sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"
 
@@ -364,11 +597,24 @@ def main() -> None:
         "rtl_sha256": sha256_files([ROOT / r for r in spec["rtl"]]),
         "liberty_sha256": sha256_file(liberty) if liberty.is_file() else None,
         "rt_max_layer": "met4",
+        "pdn_multilayer": bool(spec.get("pdn_multilayer", False)),
         "clock_period_ns": 25.0,
     })
+    if "magic_drc_use_gds" in spec:
+        manifest["magic_drc_use_gds"] = bool(spec["magic_drc_use_gds"])
+    if "magic_drc_maglefs" in spec:
+        manifest["magic_drc_maglefs"] = list(spec["magic_drc_maglefs"])
+    if "klayout_drc_full_gds" in spec:
+        manifest["klayout_drc_full_gds"] = bool(spec["klayout_drc_full_gds"])
+    if "primary_gdsii_streamout_tool" in spec:
+        manifest["primary_gdsii_streamout_tool"] = spec["primary_gdsii_streamout_tool"]
+    if spec.get("openram_lib"):
+        or_lib = pdk_root / spec["openram_lib"]
+        if or_lib.is_file():
+            manifest["sram_macro_liberty_sha256"] = sha256_file(or_lib)
 
     if args.mode in ("sim", "all"):
-        manifest.update(run_sim(spec, runner))
+        manifest.update(run_sim(spec, runner, pdk_root=pdk_root))
     if args.mode in ("rtl_svg", "all"):
         manifest.update(run_rtl_svg(spec, runner))
     if args.mode in ("gds", "all"):

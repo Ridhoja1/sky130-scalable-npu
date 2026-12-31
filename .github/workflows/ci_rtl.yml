@@ -45,3 +45,55 @@ jobs:
           iverilog -g2012 -o /tmp/sim_fpga_p1.vvp rtl/common/npu_sram_wrap.v rtl/common/wb_csr.v rtl/p1_mac32/npu_p1_mac32.v wrappers/fpga_tangnano4k/npu_p1_tangnano4k.v tb/tb_fpga_p1_smoke.v
           vvp /tmp/sim_fpga_p1.vvp | tee /tmp/fpga_p1.log
           grep -q "TB_FPGA_P1_SMOKE_PASS" /tmp/fpga_p1.log
+
+  verify-phase2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+
+      - name: Generate Phase 2 Golden Reference Vectors
+        run: python3 tb/golden_p2.py
+
+      - name: Run Unit Testbench - npu_sram_wrap (Phase 1 & Phase 2 depths)
+        run: |
+          iverilog -g2012 -o /tmp/sim_sram_p2.vvp rtl/common/npu_sram_wrap.v tb/tb_sram_wrap.v
+          vvp /tmp/sim_sram_p2.vvp | tee /tmp/sram_p2.log
+          grep -q "TB_SRAM_WRAP_PASS" /tmp/sram_p2.log
+
+      - name: Run Unit Testbench - npu_ppu (PPU_MODE=0 Lite & PPU_MODE=1 TFLite)
+        run: |
+          iverilog -g2012 -o /tmp/sim_ppu.vvp rtl/common/npu_ppu.v tb/tb_npu_ppu.v
+          vvp /tmp/sim_ppu.vvp | tee /tmp/ppu.log
+          grep -q "TB_NPU_PPU_PASS" /tmp/ppu.log
+
+      - name: Run Unit Testbench - wb_csr_p2
+        run: |
+          iverilog -g2012 -o /tmp/sim_csr_p2.vvp rtl/common/wb_csr_p2.v tb/tb_wb_csr_p2.v
+          vvp /tmp/sim_csr_p2.vvp | tee /tmp/csr_p2.log
+          grep -q "TB_WB_CSR_P2_PASS" /tmp/csr_p2.log
+
+      - name: Run Phase 2 Integration Testbench - npu_p2_simd4_ppu (DFF, PPU_MODE=0)
+        run: |
+          mkdir -p results/p2_simd4
+          iverilog -g2012 -Ptb_p2_simd4_ppu.PPU_MODE=0 -Ptb_p2_simd4_ppu.MEM_TYPE=\"DFF\" -Ptb_p2_simd4_ppu.VCD_ENABLE=0 -o /tmp/sim_p2_m0.vvp rtl/common/npu_sram_wrap.v rtl/common/npu_ppu.v rtl/common/wb_csr_p2.v rtl/p2_simd4/npu_p2_simd4_ppu.v tb/tb_p2_simd4_ppu.v
+          vvp /tmp/sim_p2_m0.vvp | tee /tmp/p2_m0.log
+          grep -q "TB_P2_SIMD4_PASS total_cases=128 ppu_mode=0 mem_type=DFF" /tmp/p2_m0.log
+
+      - name: Run Phase 2 Integration Testbench - npu_p2_simd4_ppu (DFF, PPU_MODE=1)
+        run: |
+          mkdir -p results/p2_simd4
+          iverilog -g2012 -Ptb_p2_simd4_ppu.PPU_MODE=1 -Ptb_p2_simd4_ppu.MEM_TYPE=\"DFF\" -Ptb_p2_simd4_ppu.VCD_ENABLE=0 -o /tmp/sim_p2_m1.vvp rtl/common/npu_sram_wrap.v rtl/common/npu_ppu.v rtl/common/wb_csr_p2.v rtl/p2_simd4/npu_p2_simd4_ppu.v tb/tb_p2_simd4_ppu.v
+          vvp /tmp/sim_p2_m1.vvp | tee /tmp/p2_m1.log
+          grep -q "TB_P2_SIMD4_PASS total_cases=128 ppu_mode=1 mem_type=DFF" /tmp/p2_m1.log
+
+      - name: Run Tang Nano 4K Phase 2 Standalone Wrapper Smoke Testbench
+        run: |
+          iverilog -g2012 -o /tmp/sim_fpga_p2.vvp rtl/common/npu_sram_wrap.v rtl/common/npu_ppu.v rtl/common/wb_csr_p2.v rtl/p2_simd4/npu_p2_simd4_ppu.v wrappers/fpga_tangnano4k/npu_p2_tangnano4k.v tb/tb_fpga_p2_smoke.v
+          vvp /tmp/sim_fpga_p2.vvp | tee /tmp/fpga_p2.log
+          grep -q "TB_FPGA_P2_SMOKE_PASS" /tmp/fpga_p2.log

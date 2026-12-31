@@ -1,0 +1,29 @@
+=== DFF PPU_MODE=0 ===
+YEKVO_PARITY case=1 k_words=1 acc32=56 mod256=56 cycles=6
+YEKVO_PARITY case=2 k_words=1 acc32=1110 mod256=86 cycles=6
+YEKVO_PARITY case=3 k_words=1 acc32=0 mod256=0 cycles=6
+YEKVO_PARITY case=4 k_words=1 acc32=65153 mod256=129 cycles=6
+SIMD4_512B_BENCH mode=0 k_words=128 elems=512 acc32=8388608 cycles=133
+FC_LAYER_16N_PASS mode=0 mem=DFF out0=-12 out1=127
+TB_P2_SIMD4_PASS total_cases=128 ppu_mode=0 mem_type=DFF
+tb/tb_p2_simd4_ppu.v:437: $finish called at 2560263500 (1ps)
+
+=== DFF PPU_MODE=1 ===
+YEKVO_PARITY case=1 k_words=1 acc32=56 mod256=56 cycles=9
+YEKVO_PARITY case=2 k_words=1 acc32=1110 mod256=86 cycles=9
+YEKVO_PARITY case=3 k_words=1 acc32=0 mod256=0 cycles=9
+YEKVO_PARITY case=4 k_words=1 acc32=65153 mod256=129 cycles=9
+SIMD4_512B_BENCH mode=1 k_words=128 elems=512 acc32=8388608 cycles=136
+FC_LAYER_16N_PASS mode=1 mem=DFF out0=-12 out1=127
+TB_P2_SIMD4_PASS total_cases=128 ppu_mode=1 mem_type=DFF
+tb/tb_p2_simd4_ppu.v:437: $finish called at 2602638500 (1ps)
+
+=== OPENRAM PPU_MODE=1 ===
+YEKVO_PARITY case=1 k_words=1 acc32=56 mod256=56 cycles=9
+YEKVO_PARITY case=2 k_words=1 acc32=1110 mod256=86 cycles=9
+YEKVO_PARITY case=3 k_words=1 acc32=0 mod256=0 cycles=9
+YEKVO_PARITY case=4 k_words=1 acc32=65153 mod256=129 cycles=9
+SIMD4_512B_BENCH mode=1 k_words=128 elems=512 acc32=8388608 cycles=136
+FC_LAYER_16N_PASS mode=1 mem=OPENRAM out0=-12 out1=127
+TB_P2_SIMD4_PASS total_cases=128 ppu_mode=1 mem_type=OPENRAM
+tb/tb_p2_simd4_ppu.v:437: $finish called at 2602638500 (1ps)

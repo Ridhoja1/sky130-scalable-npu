@@ -21,40 +21,268 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify Phase 1 OASIS & HD Render artifacts
+      - name: Verify Phase 1 and Phase 2 OASIS & HD Render artifacts
         run: |
           test -f results/p1_mac32/npu_p1_mac32.oas
           test -f results/p1_mac32/npu_p1_mac32_gds_hd.png
-          ls -lh results/p1_mac32/npu_p1_mac32.oas results/p1_mac32/npu_p1_mac32_gds_hd.png
+          test -f results/p2_simd4/npu_p2_simd4_ppu.oas
+          test -f results/p2_simd4/npu_p2_simd4_ppu_gds_hd.png
+          ls -lh results/p1_mac32/npu_p1_mac32.oas results/p1_mac32/npu_p1_mac32_gds_hd.png results/p2_simd4/npu_p2_simd4_ppu.oas results/p2_simd4/npu_p2_simd4_ppu_gds_hd.png
 
-      - name: Package gh-pages 3D viewer bundle
+      - name: Package gh-pages dual-phase 3D viewer bundle
         run: |
           mkdir -p gh-pages
           cp results/p1_mac32/npu_p1_mac32.oas gh-pages/npu_p1_mac32.oas
-          cp results/p1_mac32/npu_p1_mac32_gds_hd.png gh-pages/gds_render.png
+          cp results/p1_mac32/npu_p1_mac32_gds_hd.png gh-pages/npu_p1_mac32_gds_hd.png
+          cp results/p2_simd4/npu_p2_simd4_ppu.oas gh-pages/npu_p2_simd4_ppu.oas
+          cp results/p2_simd4/npu_p2_simd4_ppu_gds_hd.png gh-pages/npu_p2_simd4_ppu_gds_hd.png
           cat << 'EOF' > gh-pages/index.html
           <!DOCTYPE html>
-          <html lang="en">
+          <html lang="en" data-theme="light">
           <head>
             <meta charset="UTF-8">
-            <meta http-equiv="X-UA-Compatible" content="IE=edge">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>SKY130A Scalable NPU (Phase 1 npu_p1_mac32) — 3D GDS Viewer</title>
+            <title>SKY130A Scalable NPU: Dual-Phase Silicon Viewer</title>
+            <style>
+              :root {
+                --bg: #f8fafc;
+                --surface: #ffffff;
+                --ink: #0f172a;
+                --muted: #475569;
+                --border: #cbd5e1;
+                --p1: #1d4ed8;
+                --p2: #0f766e;
+                --btn-ink: #ffffff;
+                --focus: #0284c7;
+              }
+              html[data-theme="dark"] {
+                --bg: #0f172a;
+                --surface: #1e293b;
+                --ink: #f1f5f9;
+                --muted: #cbd5e1;
+                --border: #334155;
+                --p1: #60a5fa;
+                --p2: #2dd4bf;
+                --btn-ink: #0f172a;
+                --focus: #38bdf8;
+              }
+              * { box-sizing: border-box; }
+              body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--ink);
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                line-height: 1.5;
+              }
+              a, button { cursor: pointer; }
+              a:focus-visible, button:focus-visible {
+                outline: 3px solid var(--focus);
+                outline-offset: 2px;
+              }
+              header, main, footer {
+                max-width: 1120px;
+                margin: 0 auto;
+                padding: 1.25rem 1.5rem;
+              }
+              header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                border-bottom: 1px solid var(--border);
+              }
+              h1 {
+                margin: 0;
+                font-size: 1.5rem;
+                letter-spacing: -0.01em;
+              }
+              .subtitle {
+                margin: 0.25rem 0 0;
+                color: var(--muted);
+                font-size: 0.95rem;
+              }
+              .theme-btn {
+                min-height: 44px;
+                padding: 0.5rem 1rem;
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                background: var(--surface);
+                color: var(--ink);
+                font-size: 0.9rem;
+                font-weight: 600;
+              }
+              .grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                gap: 1.5rem;
+                margin-top: 1rem;
+              }
+              section.macro {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 1.25rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.85rem;
+              }
+              h2 {
+                margin: 0;
+                font-size: 1.2rem;
+              }
+              .p1-accent { color: var(--p1); }
+              .p2-accent { color: var(--p2); }
+              img.die-img {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 1 / 1;
+                object-fit: contain;
+                border: 1px solid var(--border);
+                border-radius: 4px;
+                background: #0f172a;
+              }
+              dl.specs {
+                margin: 0;
+                display: grid;
+                grid-template-columns: auto 1fr;
+                gap: 0.3rem 0.9rem;
+                font-size: 0.9rem;
+              }
+              dl.specs dt { color: var(--muted); font-weight: 600; }
+              dl.specs dd { margin: 0; }
+              .actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.6rem;
+                margin-top: auto;
+              }
+              .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 44px;
+                padding: 0.5rem 0.95rem;
+                border-radius: 6px;
+                text-decoration: none;
+                font-size: 0.9rem;
+                font-weight: 600;
+                border: 1px solid transparent;
+              }
+              .btn-p1 { background: var(--p1); color: var(--btn-ink); }
+              .btn-p2 { background: var(--p2); color: var(--btn-ink); }
+              .btn-secondary {
+                background: transparent;
+                color: var(--ink);
+                border-color: var(--border);
+              }
+              footer {
+                border-top: 1px solid var(--border);
+                color: var(--muted);
+                font-size: 0.85rem;
+                margin-top: 1.5rem;
+              }
+              footer a { color: inherit; font-weight: 600; }
+              .notice {
+                margin: 0.75rem 0 0;
+                padding: 0.65rem 0.9rem;
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                background: var(--surface);
+                color: var(--muted);
+                font-size: 0.88rem;
+              }
+            </style>
           </head>
           <body>
-            <p>Redirecting to Tiny Tapeout SKY130A 3D GDS Viewer...</p>
+            <header>
+              <div>
+                <h1>SKY130A Scalable NPU: Silicon Macro Selector</h1>
+                <p class="subtitle">Inspect verified Phase 1 (DFF 512 B) and Phase 2 (OpenRAM 1 KB + 4-Lane SIMD + TFLite PPU) macros in the Tiny Tapeout 3D WebGL viewer.</p>
+              </div>
+              <button type="button" id="themeToggle" class="theme-btn" aria-label="Toggle color theme">Switch to Dark Mode</button>
+            </header>
+            <main>
+              <p id="viewerNotice" class="notice" hidden>Local file preview detected. Remote Tiny Tapeout 3D viewer links require hosting on HTTPS (GitHub Pages).</p>
+              <div class="grid">
+                <section class="macro" aria-labelledby="h-p2">
+                  <h2 id="h-p2" class="p2-accent">Phase 2: npu_p2_simd4_ppu</h2>
+                  <img class="die-img" src="./npu_p2_simd4_ppu_gds_hd.png" alt="Phase 2 npu_p2_simd4_ppu SKY130A layout with OpenRAM 1 KB macro" width="2400" height="2400" fetchpriority="high">
+                  <dl class="specs">
+                    <dt>Die Area</dt><dd>760.0 x 720.0 um (0.5472 mm^2)</dd>
+                    <dt>Memory</dt><dd>1x OpenRAM 1 KB 1RW1R (479.78 x 397.5 um)</dd>
+                    <dt>Stdcells</dt><dd>18,751 (56.81% stdcell util)</dd>
+                    <dt>Metal Stack</dt><dd>RT_MAX_LAYER=met4, PDN met4/met5 straps</dd>
+                    <dt>Power / IR</dt><dd>9.215 mW nominal, 0.599 mV worst drop</dd>
+                    <dt>Sign-Off</dt><dd>0 DRC / LVS / Antenna / XOR, 9/9 PVT @ 40 MHz</dd>
+                  </dl>
+                  <div class="actions">
+                    <a class="btn btn-p2" data-oas="npu_p2_simd4_ppu.oas" data-viewer="webgl" href="./npu_p2_simd4_ppu.oas">Open Phase 2 in 3D Viewer</a>
+                    <a class="btn btn-secondary" data-oas="npu_p2_simd4_ppu.oas" data-viewer="explorer" href="./npu_p2_simd4_ppu.oas">GDS Explorer</a>
+                    <a class="btn btn-secondary" href="./npu_p2_simd4_ppu.oas" download>Download OASIS</a>
+                  </div>
+                </section>
+
+                <section class="macro" aria-labelledby="h-p1">
+                  <h2 id="h-p1" class="p1-accent">Phase 1: npu_p1_mac32</h2>
+                  <img class="die-img" src="./npu_p1_mac32_gds_hd.png" alt="Phase 1 npu_p1_mac32 SKY130A met4 layout with 512 B DFF memory" width="2400" height="2400" loading="lazy">
+                  <dl class="specs">
+                    <dt>Die Area</dt><dd>683.32 x 694.04 um (0.47425 mm^2)</dd>
+                    <dt>Memory</dt><dd>512 B DFF register file (256 B Act + 256 B Wt)</dd>
+                    <dt>Stdcells</dt><dd>27,319 (60.54% stdcell util)</dd>
+                    <dt>Metal Stack</dt><dd>RT_MAX_LAYER=met4, PDN met4 single-layer</dd>
+                    <dt>Power / IR</dt><dd>15.292 mW nominal, 0.401 mV worst drop</dd>
+                    <dt>Sign-Off</dt><dd>0 DRC / LVS / Antenna, 9/9 PVT @ 40 MHz</dd>
+                  </dl>
+                  <div class="actions">
+                    <a class="btn btn-p1" data-oas="npu_p1_mac32.oas" data-viewer="webgl" href="./npu_p1_mac32.oas">Open Phase 1 in 3D Viewer</a>
+                    <a class="btn btn-secondary" data-oas="npu_p1_mac32.oas" data-viewer="explorer" href="./npu_p1_mac32.oas">GDS Explorer</a>
+                    <a class="btn btn-secondary" href="./npu_p1_mac32.oas" download>Download OASIS</a>
+                  </div>
+                </section>
+              </div>
+            </main>
+            <footer>
+              Source repository: <a href="https://github.com/Ridhoja1/sky130-scalable-npu">Ridhoja1/sky130-scalable-npu</a>. Powered by LibreLane 3.0.16, KLayout 0.30.7, and Tiny Tapeout SKY130A WebGL viewer.
+            </footer>
             <script>
-              const base = location.href.replace(/\/index\.html$/, '').replace(/\/$/, '');
-              location.href = "https://gds-viewer.tinytapeout.com/?pdk=sky130A&model=" + encodeURIComponent(base + "/npu_p1_mac32.oas");
+              (function () {
+                const root = document.documentElement;
+                const btn = document.getElementById("themeToggle");
+                const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+                function setTheme(t) {
+                  root.setAttribute("data-theme", t);
+                  btn.textContent = t === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
+                }
+                setTheme(prefersDark ? "dark" : "light");
+                btn.addEventListener("click", function () {
+                  setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+                });
+
+                const base = location.href.replace(/\/index\.html(\?.*)?$/, "").replace(/\/$/, "");
+                const isHttp = /^https?:\/\//i.test(location.protocol);
+                if (!isHttp) {
+                  document.getElementById("viewerNotice").hidden = false;
+                } else {
+                  document.querySelectorAll("a[data-viewer]").forEach(function (el) {
+                    const modelUrl = base + "/" + el.getAttribute("data-oas");
+                    if (el.getAttribute("data-viewer") === "webgl") {
+                      el.href = "https://gds-viewer.tinytapeout.com/?pdk=sky130A&model=" + encodeURIComponent(modelUrl);
+                    } else {
+                      el.href = "https://gds-explorer.tinytapeout.com/viewer?file=" + encodeURIComponent(modelUrl) + "&pdk=sky130A";
+                    }
+                  });
+                }
+              })();
             </script>
           </body>
           </html>
           EOF
 
-      - name: Upload downloadable 3D viewer artifact
+      - name: Upload downloadable dual-phase 3D viewer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: npu_p1_mac32_3d_viewer_bundle
+          name: sky130_npu_dual_phase_3d_viewer_bundle
           path: gh-pages/
 
       - name: Upload GitHub Pages artifact
@@ -67,28 +295,23 @@ jobs:
         continue-on-error: true
         uses: actions/deploy-pages@v4
 
-      - name: Publish 3D Viewer Summary
+      - name: Publish Dual-Phase 3D Viewer Summary
         run: |
           PAGE_URL="${{ steps.deployment.outputs.page_url }}"
           PAGE_URL="${PAGE_URL%/}"
           if [ -n "$PAGE_URL" ]; then
             cat << EOF >> "$GITHUB_STEP_SUMMARY"
-          # SKY130A Scalable NPU (Phase 1: npu_p1_mac32) — 3D Silicon Viewer
+          # SKY130A Scalable NPU: Dual-Phase 3D Silicon Viewer
 
-          - **3D WebGL Viewer:** [Open 3D Viewer](https://gds-viewer.tinytapeout.com/?pdk=sky130A&model=${PAGE_URL}/npu_p1_mac32.oas)
-          - **Tiny Tapeout Explorer:** [Open in GDS Explorer](https://gds-explorer.tinytapeout.com/viewer?file=${PAGE_URL}/npu_p1_mac32.oas&pdk=sky130A)
-          - **Direct Pages Redirect:** [${PAGE_URL}](${PAGE_URL})
-
-          ## 2D HD Layout Preview
-          ![npu_p1_mac32 SKY130A Layout](${PAGE_URL}/gds_render.png)
+          - **Selector Page:** [${PAGE_URL}](${PAGE_URL})
+          - **Phase 2 (`npu_p2_simd4_ppu`) 3D WebGL:** [Open 3D Viewer](https://gds-viewer.tinytapeout.com/?pdk=sky130A&model=${PAGE_URL}/npu_p2_simd4_ppu.oas) | [GDS Explorer](https://gds-explorer.tinytapeout.com/viewer?file=${PAGE_URL}/npu_p2_simd4_ppu.oas&pdk=sky130A)
+          - **Phase 1 (`npu_p1_mac32`) 3D WebGL:** [Open 3D Viewer](https://gds-viewer.tinytapeout.com/?pdk=sky130A&model=${PAGE_URL}/npu_p1_mac32.oas) | [GDS Explorer](https://gds-explorer.tinytapeout.com/viewer?file=${PAGE_URL}/npu_p1_mac32.oas&pdk=sky130A)
           EOF
           else
             cat << 'EOF' >> "$GITHUB_STEP_SUMMARY"
-          # SKY130A Scalable NPU (Phase 1: npu_p1_mac32) — 3D Silicon Viewer Artifact
+          # SKY130A Scalable NPU: Dual-Phase 3D Silicon Viewer Artifact
 
-          The `npu_p1_mac32_3d_viewer_bundle` artifact (`npu_p1_mac32.oas`, `gds_render.png`, `index.html`) has been packaged for SKY130A 3D WebGL inspection.
-
-          - **WebGL Inspection:** Load `results/p1_mac32/npu_p1_mac32.oas` (`sky130A`) in [Tiny Tapeout 3D GDS Viewer](https://gds-viewer.tinytapeout.com/) or [Tiny Tapeout GDS Explorer](https://gds-explorer.tinytapeout.com/).
-          - **GitHub Pages Deployment:** Enable GitHub Pages (`Settings -> Pages -> Source: GitHub Actions`) when ready to publish.
+          The `sky130_npu_dual_phase_3d_viewer_bundle` artifact packages `npu_p1_mac32.oas`, `npu_p2_simd4_ppu.oas`, both 2400x2400 HD renders, and the selector `index.html`.
+          Enable GitHub Pages (`Settings -> Pages -> Source: GitHub Actions`) when ready to publish.
           EOF
           fi

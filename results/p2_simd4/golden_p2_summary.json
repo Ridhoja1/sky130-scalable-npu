@@ -1,0 +1,227 @@
+{
+  "seed": 42,
+  "vectorized_cases": 126,
+  "directed_cases_in_tb": 2,
+  "total_cases": 128,
+  "max_k_words": 128,
+  "max_elems": 512,
+  "yekvo8_parity_comparison": [
+    {
+      "name": "yekvo_w1",
+      "k_words": 1,
+      "yekvo8_mod256": 56,
+      "npu_p2_exact32": 56,
+      "overflow_eliminated": false
+    },
+    {
+      "name": "yekvo_w2",
+      "k_words": 1,
+      "yekvo8_mod256": 86,
+      "npu_p2_exact32": 1110,
+      "overflow_eliminated": true
+    },
+    {
+      "name": "yekvo_w3",
+      "k_words": 1,
+      "yekvo8_mod256": 0,
+      "npu_p2_exact32": 0,
+      "overflow_eliminated": false
+    },
+    {
+      "name": "yekvo_w4",
+      "k_words": 1,
+      "yekvo8_mod256": 129,
+      "npu_p2_exact32": 65153,
+      "overflow_eliminated": true
+    }
+  ],
+  "fc_layer_config": {
+    "k_words": 16,
+    "inputs": 64,
+    "outputs": 16,
+    "relu_en": 1,
+    "quant_en": 1,
+    "zero_point": -12,
+    "ppu_mode0_shift": 7,
+    "ppu_mode1_shift": 21,
+    "ppu_mode1_mult_m0": 27307
+  },
+  "fc_layer_16_neurons": [
+    {
+      "neuron": 0,
+      "acc_s32": -8079,
+      "bias_s32": -50000,
+      "ppu_m0_out_s8": -12,
+      "ppu_m1_out_s8": -12,
+      "ppu_m0_raw32": 0,
+      "ppu_m1_raw32": 0,
+      "m0_sat": 0,
+      "m1_sat": 0
+    },
+    {
+      "neuron": 1,
+      "acc_s32": -15639,
+      "bias_s32": 350000,
+      "ppu_m0_out_s8": 127,
+      "ppu_m1_out_s8": 127,
+      "ppu_m0_raw32": 334361,
+      "ppu_m1_raw32": 334361,
+      "m0_sat": 1,
+      "m1_sat": 1
+    },
+    {
+      "neuron": 2,
+      "acc_s32": -7315,
+      "bias_s32": 3699,
+      "ppu_m0_out_s8": -12,
+      "ppu_m1_out_s8": -12,
+      "ppu_m0_raw32": 0,
+      "ppu_m1_raw32": 0,
+      "m0_sat": 0,
+      "m1_sat": 0
+    },
+    {
+      "neuron": 3,
+      "acc_s32": 1479,
+      "bias_s32": 4454,
+      "ppu_m0_out_s8": 34,
+      "ppu_m1_out_s8": 65,
+      "ppu_m0_raw32": 5933,
+      "ppu_m1_raw32": 5933,
+      "m0_sat": 0,
+      "m1_sat": 0
+    },
+    {
+      "neuron": 4,
+      "acc_s32": -1069,
+      "bias_s32": 4051,
+      "ppu_m0_out_s8": 11,
+      "ppu_m1_out_s8": 27,
+      "ppu_m0_raw32": 2982,
+      "ppu_m1_raw32": 2982,
+      "m0_sat": 0,
+      "m1_sat": 0
+    },
+    {
+      "neuron": 5,
+      "acc_s32": -9934,
+      "bias_s32": 5977,
+      "ppu_m0_out_s8": -12,
+      "ppu_m1_out_s8": -12,
+      "ppu_m0_raw32": 0,
+      "ppu_m1_raw32": 0,
+      "m0_sat": 0,
+      "m1_sat": 0
+    },
+    {
+      "neuron": 6,
+      "acc_s32": -10710,
+      "bias_s32": 2596,
+      "ppu_m0_out_s8": -12,
+      "ppu_m1_out_s8": -12,
+      "ppu_m0_raw32": 0,
+      "ppu_m1_raw32": 0,
+      "m0_sat": 0,
+      "m1_sat": 0
+    },
+    {
+      "neuron": 7,
+      "acc_s32": 10694,
+      "bias_s32": 3457,
+      "ppu_m0_out_s8": 99,
+      "ppu_m1_out_s8": 127,
+      "ppu_m0_raw32": 14151,
+      "ppu_m1_raw32": 14151,
+      "m0_sat": 0,
+      "m1_sat": 1
+    },
+    {
+      "neuron": 8,
+      "acc_s32": 28150,
+      "bias_s32": 2799,
+      "ppu_m0_out_s8": 127,
+      "ppu_m1_out_s8": 127,
+      "ppu_m0_raw32": 30949,
+      "ppu_m1_raw32": 30949,
+      "m0_sat": 1,
+      "m1_sat": 1
+    },
+    {
+      "neuron": 9,
+      "acc_s32": 4511,
+      "bias_s32": 5807,
+      "ppu_m0_out_s8": 69,
+      "ppu_m1_out_s8": 122,
+      "ppu_m0_raw32": 10318,
+      "ppu_m1_raw32": 10318,
+      "m0_sat": 0,
+      "m1_sat": 0
+    },
+    {
+      "neuron": 10,
+      "acc_s32": 6266,
+      "bias_s32": 5389,
+      "ppu_m0_out_s8": 79,
+      "ppu_m1_out_s8": 127,
+      "ppu_m0_raw32": 11655,
+      "ppu_m1_raw32": 11655,
+      "m0_sat": 0,
+      "m1_sat": 1
+    },
+    {
+      "neuron": 11,
+      "acc_s32": 4052,
+      "bias_s32": -724,
+      "ppu_m0_out_s8": 14,
+      "ppu_m1_out_s8": 31,
+      "ppu_m0_raw32": 3328,
+      "ppu_m1_raw32": 3328,
+      "m0_sat": 0,
+      "m1_sat": 0
+    },
+    {
+      "neuron": 12,
+      "acc_s32": -9505,
+      "bias_s32": 1673,
+      "ppu_m0_out_s8": -12,
+      "ppu_m1_out_s8": -12,
+      "ppu_m0_raw32": 0,
+      "ppu_m1_raw32": 0,
+      "m0_sat": 0,
+      "m1_sat": 0
+    },
+    {
+      "neuron": 13,
+      "acc_s32": -9326,
+      "bias_s32": 3595,
+      "ppu_m0_out_s8": -12,
+      "ppu_m1_out_s8": -12,
+      "ppu_m0_raw32": 0,
+      "ppu_m1_raw32": 0,
+      "m0_sat": 0,
+      "m1_sat": 0
+    },
+    {
+      "neuron": 14,
+      "acc_s32": 12992,
+      "bias_s32": 5866,
+      "ppu_m0_out_s8": 127,
+      "ppu_m1_out_s8": 127,
+      "ppu_m0_raw32": 18858,
+      "ppu_m1_raw32": 18858,
+      "m0_sat": 1,
+      "m1_sat": 1
+    },
+    {
+      "neuron": 15,
+      "acc_s32": -862,
+      "bias_s32": 2330,
+      "ppu_m0_out_s8": -1,
+      "ppu_m1_out_s8": 7,
+      "ppu_m0_raw32": 1468,
+      "ppu_m1_raw32": 1468,
+      "m0_sat": 0,
+      "m1_sat": 0
+    }
+  ]
+}
