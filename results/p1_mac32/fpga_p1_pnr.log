@@ -1,11 +1,5 @@
-nextpnr-himbaechel : Info: Using uarch 'gowin' for device 'GW1NSR-LV4CQN48PC6/I5'
-At line:9 char:1
-+ nextpnr-himbaechel --json results/p1_mac32/fpga_p1.json --write resul ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (Info: Using uar...LV4CQN48PC6/I5':String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-
+Info: Using uarch 'gowin' for device 'GW1NSR-LV4CQN48PC6/I5'
+System.Management.Automation.RemoteException
 Info: Cell O_hpram_ck[0] not found
 Info: Cell O_hpram_ck[1] not found
 Info: Cell O_hpram_ck_n[0] not found
@@ -48,10 +42,10 @@ Info: Pack GSR...
 Info: Pack HCLK cells...
 Info: Pack DLLDLYs...
 Info: Pack wide LUTs...
-Info: Packed MUX2_LUT8:2, MUX2_LU7:1, MUX2_LUT6:3, MUX2_LUT5:41
+Info: Packed MUX2_LUT8:1, MUX2_LU7:2, MUX2_LUT6:5, MUX2_LUT5:38
 Info: Pack ALUs...
 Info: Pack SSRAMs...
-Info: Constrained 156 LUTFF pairs.
+Info: Constrained 153 LUTFF pairs.
 Info: Pack PLL...
 Info: Pack ADC...
 Info: Pack GW JTAG...
@@ -63,20 +57,20 @@ Info: Pack EMCU and UserFlash cells...
 Info: Pack UserFlash cells...
 Info: Pack DQCE cells...
 Info: Pack DCS cells...
-Info: Checksum: 0x11245b92
-
+Info: Checksum: 0x8c6f9853
+System.Management.Automation.RemoteException
 Info: Device utilisation:
 Info: 	                 VCC:       1/      1   100%
 Info: 	                 IOB:       4/     39    10%
-Info: 	                LUT4:     561/   4608    12%
+Info: 	                LUT4:     559/   4608    12%
 Info: 	              OSER16:       0/     46     0%
 Info: 	              IDES16:       0/     46     0%
 Info: 	            IOLOGICI:       0/    124     0%
 Info: 	            IOLOGICO:       0/    124     0%
-Info: 	           MUX2_LUT5:      67/   2304     2%
+Info: 	           MUX2_LUT5:      64/   2304     2%
 Info: 	           MUX2_LUT6:      13/   1152     1%
-Info: 	           MUX2_LUT7:       5/    576     0%
-Info: 	           MUX2_LUT8:       2/    576     0%
+Info: 	           MUX2_LUT7:       4/    576     0%
+Info: 	           MUX2_LUT8:       1/    576     0%
 Info: 	                 ALU:     130/   3456     3%
 Info: 	                 GND:       1/      1   100%
 Info: 	                 DFF:     218/   3456     6%
@@ -104,148 +98,205 @@ Info: 	             CLKDIV2:       0/     12     0%
 Info: 	                EMCU:       0/      1     0%
 Info: 	           MIPI_IBUF:       0/     16     0%
 Info: 	           MIPI_OBUF:       0/      8     0%
-
+System.Management.Automation.RemoteException
 Info: Running custom HCLK placer...
 Info: Placed 0 cells based on constraints.
-Info: Creating initial analytic placement for 419 cells, random placement wirelen = 14948.
-Info:     at initial placer iter 0, wirelen = 273
-Info:     at initial placer iter 1, wirelen = 274
-Info:     at initial placer iter 2, wirelen = 315
-Info:     at initial placer iter 3, wirelen = 266
-Info: Running main analytical placer, max placement attempts per cell = 127512.
-Info:     at iteration #1, type ALL: wirelen solved = 266, spread = 2812, legal = 4728; time = 0.04s
-Info:     at iteration #2, type ALL: wirelen solved = 275, spread = 2542, legal = 3986; time = 0.02s
-Info:     at iteration #3, type ALL: wirelen solved = 291, spread = 2544, legal = 4035; time = 0.03s
-Info:     at iteration #4, type ALL: wirelen solved = 278, spread = 2895, legal = 4322; time = 0.02s
-Info:     at iteration #5, type ALL: wirelen solved = 304, spread = 2463, legal = 4039; time = 0.02s
-Info:     at iteration #6, type ALL: wirelen solved = 348, spread = 2598, legal = 4079; time = 0.02s
-Info:     at iteration #7, type ALL: wirelen solved = 451, spread = 2776, legal = 4124; time = 0.02s
-Info: HeAP Placer Time: 0.28s
-Info:   of which solving equations: 0.15s
-Info:   of which spreading cells: 0.01s
-Info:   of which strict legalisation: 0.05s
-
+Info: Creating initial analytic placement for 425 cells, random placement wirelen = 14911.
+Info:     at initial placer iter 0, wirelen = 261
+Info:     at initial placer iter 1, wirelen = 309
+Info:     at initial placer iter 2, wirelen = 270
+Info:     at initial placer iter 3, wirelen = 251
+Info: Running main analytical placer, max placement attempts per cell = 125751.
+Info:     at iteration #1, type ALL: wirelen solved = 247, spread = 2746, legal = 4671; time = 0.03s
+Info:     at iteration #2, type ALL: wirelen solved = 274, spread = 2268, legal = 4494; time = 0.02s
+Info:     at iteration #3, type ALL: wirelen solved = 265, spread = 2425, legal = 4105; time = 0.02s
+Info:     at iteration #4, type ALL: wirelen solved = 265, spread = 2472, legal = 4147; time = 0.02s
+Info:     at iteration #5, type ALL: wirelen solved = 314, spread = 2609, legal = 4053; time = 0.02s
+Info:     at iteration #6, type ALL: wirelen solved = 386, spread = 2499, legal = 4059; time = 0.02s
+Info:     at iteration #7, type ALL: wirelen solved = 383, spread = 2384, legal = 4440; time = 0.02s
+Info:     at iteration #8, type ALL: wirelen solved = 433, spread = 2623, legal = 4528; time = 0.02s
+Info:     at iteration #9, type ALL: wirelen solved = 488, spread = 2495, legal = 4000; time = 0.02s
+Info:     at iteration #10, type ALL: wirelen solved = 416, spread = 2727, legal = 4027; time = 0.02s
+Info:     at iteration #11, type ALL: wirelen solved = 448, spread = 2548, legal = 4108; time = 0.02s
+Info:     at iteration #12, type ALL: wirelen solved = 472, spread = 2506, legal = 4229; time = 0.02s
+Info:     at iteration #13, type ALL: wirelen solved = 429, spread = 2498, legal = 3773; time = 0.02s
+Info:     at iteration #14, type ALL: wirelen solved = 514, spread = 2495, legal = 4051; time = 0.02s
+Info:     at iteration #15, type ALL: wirelen solved = 481, spread = 2493, legal = 4223; time = 0.02s
+Info:     at iteration #16, type ALL: wirelen solved = 564, spread = 2580, legal = 3967; time = 0.02s
+Info:     at iteration #17, type ALL: wirelen solved = 603, spread = 2554, legal = 4050; time = 0.02s
+Info:     at iteration #18, type ALL: wirelen solved = 641, spread = 2577, legal = 4075; time = 0.02s
+Info: HeAP Placer Time: 0.48s
+Info:   of which solving equations: 0.25s
+Info:   of which spreading cells: 0.03s
+Info:   of which strict legalisation: 0.12s
+System.Management.Automation.RemoteException
 Info: Running simulated annealing placer for refinement.
-Info:   at iteration #1: temp = 0.000000, timing cost = 222, wirelen = 3986
-Info:   at iteration #5: temp = 0.000000, timing cost = 99, wirelen = 3040
-Info:   at iteration #10: temp = 0.000000, timing cost = 97, wirelen = 2867
-Info:   at iteration #15: temp = 0.000000, timing cost = 92, wirelen = 2820
-Info:   at iteration #20: temp = 0.000000, timing cost = 100, wirelen = 2756
-Info:   at iteration #23: temp = 0.000000, timing cost = 98, wirelen = 2752 
-Info: SA placement time 1.69s
-
-Info: Max frequency for clock 'u_npu.clk': 88.63 MHz (PASS at 27.00 MHz)
-
+Info:   at iteration #1: temp = 0.000000, timing cost = 144, wirelen = 3773
+Info:   at iteration #5: temp = 0.000000, timing cost = 130, wirelen = 2872
+Info:   at iteration #10: temp = 0.000000, timing cost = 117, wirelen = 2635
+Info:   at iteration #15: temp = 0.000000, timing cost = 96, wirelen = 2566
+Info:   at iteration #20: temp = 0.000000, timing cost = 108, wirelen = 2525
+Info:   at iteration #21: temp = 0.000000, timing cost = 107, wirelen = 2524 
+Info: SA placement time 1.14s
+System.Management.Automation.RemoteException
+Info: Max frequency for clock 'u_npu.clk': 95.97 MHz (PASS at 27.00 MHz)
+System.Management.Automation.RemoteException
 Info: Slack histogram:
 Info:  legend: times are in ps
-Info:          * represents 2 endpoint(s)
-Info:          + represents [1,2) endpoint(s)
-Info: [ 25754,  26276) |***+
-Info: [ 26276,  26798) |**************+
-Info: [ 26798,  27320) |*******************************+
-Info: [ 27320,  27842) |********************+
-Info: [ 27842,  28364) |************************************************************ 
-Info: [ 28364,  28886) |***************************************+
-Info: [ 28886,  29408) |************************************************+
-Info: [ 29408,  29930) |**********************************************+
-Info: [ 29930,  30452) |***************+
-Info: [ 30452,  30974) |****+
-Info: [ 30974,  31496) |******+
-Info: [ 31496,  32018) |********+
-Info: [ 32018,  32540) |******************+
-Info: [ 32540,  33062) |*******+
-Info: [ 33062,  33584) | 
-Info: [ 33584,  34106) |+
-Info: [ 34106,  34628) |+
-Info: [ 34628,  35150) |+
-Info: [ 35150,  35672) | 
-Info: [ 35672,  36194) |+
-Info: Checksum: 0xe5c2c545
+Info:          * represents 1 endpoint(s)
+Info:          + represents [1,1) endpoint(s)
+Info: [ 26617,  27086) |************+
+Info: [ 27086,  27555) |************************************+
+Info: [ 27555,  28024) |********************************+
+Info: [ 28024,  28493) |***********************************+
+Info: [ 28493,  28962) |*************************************************+
+Info: [ 28962,  29431) |************************************************************ 
+Info: [ 29431,  29900) |**********************************************************+
+Info: [ 29900,  30369) |*******************************+
+Info: [ 30369,  30838) |*************+
+Info: [ 30838,  31307) |**********************+
+Info: [ 31307,  31776) |*********+
+Info: [ 31776,  32245) |************+
+Info: [ 32245,  32714) |********************+
+Info: [ 32714,  33183) |********+
+Info: [ 33183,  33652) | 
+Info: [ 33652,  34121) |+
+Info: [ 34121,  34590) |*+
+Info: [ 34590,  35059) | 
+Info: [ 35059,  35528) |+
+Info: [ 35528,  35997) |+
+Info: Checksum: 0xa5a64692
 Info: Routing globals...
 Info:     'u_npu.clk' net was routed.
-Info:     'u_npu.u_sram.mem_b3.0.0_CEA_LUT4_F_I0[3]' is routed using segments.
-Info:     'u_npu.u_sram.mem_b0.0.0_DIA_2_DFFCE_D_Q_LUT3_F_I0_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_I0_LUT2_I0_F_DFFCE_D_Q[3]' is routed using segments.
-
+Info:     'u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_LUT2_I0_F_DFFCE_D_CE_DFFCE_CE_Q' is routed using segments.
+Info:     'u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_LUT2_I0_F_DFFCE_D_Q[3]' is routed using segments.
+System.Management.Automation.RemoteException
 Info: Routing..
 Info: Setting up routing queue.
-Info: Routing 2749 arcs.
+Info: Routing 2764 arcs.
 Info:            |   (re-)routed arcs  |   delta    | remaining|       time spent     |
 Info:    IterCnt |  w/ripup   wo/ripup |  w/r  wo/r |      arcs| batch(sec) total(sec)|
-Info:       1000 |      101        898 |  101   898 |      1941|       0.53       0.53|
-Info:       2000 |      379       1620 |  278   722 |      1471|       0.60       1.13|
-Info:       3000 |      599       2201 |  220   581 |       898|       0.44       1.57|
-Info:       4000 |      682       3025 |   83   824 |        24|       0.40       1.98|
-Info:       4023 |      682       3047 |    0    22 |         0|       0.03       2.01|
+Info:       1000 |       62        937 |   62   937 |      1853|       0.42       0.42|
+Info:       2000 |      260       1682 |  198   745 |      1221|       0.44       0.86|
+Info:       3000 |      425       2340 |  165   658 |       525|       0.34       1.20|
+Info:       3526 |      427       2815 |    2   475 |         0|       0.18       1.38|
 Info: Routing complete.
-Info: Router1 time 2.01s
-Info: Checksum: 0x848e9e33
-
+Info: Router1 time 1.38s
+Info: Checksum: 0xbdd26e34
+System.Management.Automation.RemoteException
 Info: Critical path report for clock 'u_npu.clk' (posedge -> posedge):
 Info:       type curr  total name
 Info:   clk-to-q  0.46  0.46 Source rst_n_DFF_Q.Q
-Info:    routing  1.39  1.85 Net rst_n (7,8) -> (6,4)
+Info:    routing  0.97  1.43 Net rst_n (6,6) -> (6,3)
 Info:                          Sink rst_n_LUT1_I0.I0
 Info:                          Defined in:
 Info:                               wrappers/fpga_tangnano4k/npu_p1_tangnano4k.v:13.15-13.25
-Info:      logic  1.03  2.88 Source rst_n_LUT1_I0.F
-Info:    routing  1.40  4.28 Net rst_n_LUT1_I0_F (6,4) -> (2,4)
-Info:                          Sink u_npu.u_sram.mem_b1.0.0_DIA_1_DFFCE_D_Q_LUT4_I3_F_DFFCE_D_Q_LUT3_I1_F_LUT3_F_I1_DFFCE_Q.CLEAR
-Info:      logic  1.86  6.14 Source u_npu.u_sram.mem_b1.0.0_DIA_1_DFFCE_D_Q_LUT4_I3_F_DFFCE_D_Q_LUT3_I1_F_LUT3_F_I1_DFFCE_Q.Q
-Info:    routing  0.91  7.05 Net u_npu.u_sram.mem_b1.0.0_DIA_1_DFFCE_D_Q_LUT4_I3_F_DFFCE_D_Q_LUT3_I1_F_LUT3_F_I1[1] (2,4) -> (3,5)
-Info:                          Sink u_npu.u_sram.mem_b1.0.0_DIA_1_DFFCE_D_Q_LUT4_I3_F_DFFCE_D_Q_LUT3_I1_F_LUT3_F.I1
+Info:      logic  1.03  2.46 Source rst_n_LUT1_I0.F
+Info:    routing  1.72  4.18 Net rst_n_LUT1_I0_F (6,3) -> (1,3)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_LUT2_I0_F_DFFCE_D.CLEAR
+Info:      logic  1.86  6.04 Source u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_LUT2_I0_F_DFFCE_D.Q
+Info:    routing  1.99  8.02 Net u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_LUT2_I0_F_DFFCE_D_Q[3] (1,3) -> (1,5)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM.I1
 Info:                          Defined in:
 Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
-Info:      logic  1.10  8.15 Source u_npu.u_sram.mem_b1.0.0_DIA_1_DFFCE_D_Q_LUT4_I3_F_DFFCE_D_Q_LUT3_I1_F_LUT3_F.F
-Info:    routing  1.88  10.03 Net u_npu.u_sram.mem_b1.0.0_DIA_1_DFFCE_D_Q_LUT4_I3_F_DFFCE_D_Q_LUT3_I1_F[1] (3,5) -> (8,6)
-Info:                          Sink u_npu.u_sram.mem_b1.0.0_DIA_DFFCE_D_Q_LUT4_I3_F_DFFCE_D_Q_LUT3_I1_F_LUT2_F.I0
+Info:      logic  1.04  9.07 Source u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM.COUT
+Info:    routing  0.00  9.07 Net u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT (1,5) -> (1,5)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN.CIN
+Info:                          Defined in:
+Info:                               rtl/p1_mac32/npu_p1_mac32.v:56.33-56.49
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:      logic  0.06  9.13 Source u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN.COUT
+Info:    routing  0.00  9.13 Net u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN_COUT (1,5) -> (1,5)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN.CIN
+Info:                          Defined in:
+Info:                               rtl/p1_mac32/npu_p1_mac32.v:56.33-56.49
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:      logic  0.06  9.18 Source u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN.COUT
+Info:    routing  0.00  9.18 Net u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT (1,5) -> (1,5)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.CIN
+Info:                          Defined in:
+Info:                               rtl/p1_mac32/npu_p1_mac32.v:56.33-56.49
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:      logic  0.06  9.24 Source u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.COUT
+Info:    routing  0.00  9.24 Net u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT (1,5) -> (2,5)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.CIN
+Info:                          Defined in:
+Info:                               rtl/p1_mac32/npu_p1_mac32.v:56.33-56.49
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:      logic  0.06  9.30 Source u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.COUT
+Info:    routing  0.00  9.30 Net u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT (2,5) -> (2,5)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.CIN
+Info:                          Defined in:
+Info:                               rtl/p1_mac32/npu_p1_mac32.v:56.33-56.49
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:      logic  0.56  9.86 Source u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.SUM
+Info:    routing  0.92  10.78 Net u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_CIN_ALU_COUT_CIN_ALU_COUT_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM[1] (2,5) -> (2,4)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.I0
 Info:                          Defined in:
 Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
-Info:      logic  1.03  11.06 Source u_npu.u_sram.mem_b1.0.0_DIA_DFFCE_D_Q_LUT4_I3_F_DFFCE_D_Q_LUT3_I1_F_LUT2_F.F
-Info:    routing  1.14  12.20 Net u_npu.u_sram.mem_b1.0.0_DIA_DFFCE_D_Q_LUT4_I3_F_DFFCE_D_Q_LUT3_I1_F[2] (8,6) -> (8,3)
-Info:                          Sink next_prev_q_LUT3_I1_F_LUT4_I2_F_MUX2_LUT5_O_I0_LUT4_F.I2
+Info:      logic  0.96  11.74 Source u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.COUT
+Info:    routing  0.00  11.74 Net u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT (2,4) -> (2,4)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.CIN
+Info:                          Defined in:
+Info:                               rtl/p1_mac32/npu_p1_mac32.v:196.25-196.47
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:      logic  0.06  11.80 Source u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.COUT
+Info:    routing  0.00  11.80 Net u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT (2,4) -> (2,4)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.CIN
+Info:                          Defined in:
+Info:                               rtl/p1_mac32/npu_p1_mac32.v:196.25-196.47
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:      logic  0.06  11.85 Source u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.COUT
+Info:    routing  0.00  11.85 Net u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_TAIL_ALULC (2,4) -> (2,4)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_TAIL_ALULC.CIN
+Info:      logic  0.56  12.42 Source u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_TAIL_ALULC.SUM
+Info:    routing  0.84  13.26 Net u_npu.u_sram.gen_reg_mem.mem_b0.0.0_DIA_3_DFFCE_D_Q_LUT3_I1_F_DFFCE_D_Q_ALU_I1_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT[3] (2,4) -> (4,4)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b3.0.0_ADA_1_LUT4_F_I2_DFFCE_Q_CE_MUX2_LUT5_O_I0_LUT4_F.I3
 Info:                          Defined in:
 Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
-Info:      logic  0.82  13.02 Source next_prev_q_LUT3_I1_F_LUT4_I2_F_MUX2_LUT5_O_I0_LUT4_F.F
-Info:    routing  0.00  13.02 Net next_prev_q_LUT3_I1_F_LUT4_I2_F_MUX2_LUT5_O_I0 (8,3) -> (8,3)
-Info:                          Sink next_prev_q_LUT3_I1_F_LUT4_I2_F_MUX2_LUT5_O.I0
+Info:      logic  0.62  13.88 Source u_npu.u_sram.gen_reg_mem.mem_b3.0.0_ADA_1_LUT4_F_I2_DFFCE_Q_CE_MUX2_LUT5_O_I0_LUT4_F.F
+Info:    routing  0.00  13.88 Net u_npu.u_sram.gen_reg_mem.mem_b3.0.0_ADA_1_LUT4_F_I2_DFFCE_Q_CE_MUX2_LUT5_O_I0 (4,4) -> (4,4)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b3.0.0_ADA_1_LUT4_F_I2_DFFCE_Q_CE_MUX2_LUT5_O.I0
 Info:                          Defined in:
 Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:151.9-151.11
-Info:      logic  0.15  13.17 Source next_prev_q_LUT3_I1_F_LUT4_I2_F_MUX2_LUT5_O.O
-Info:    routing  0.83  14.00 Net next_prev_q_LUT3_I1_F_LUT4_I2_F[7] (8,3) -> (8,5)
-Info:                          Sink next_prev_q_LUT4_I1_I3_LUT3_I2_F_DFFCE_CE_Q_DFFPE_Q_CE_MUX2_LUT8_O.S0
-Info:                          Defined in:
-Info:                               C:\oss-cad-suite\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
-Info:      logic  0.50  14.50 Source next_prev_q_LUT4_I1_I3_LUT3_I2_F_DFFCE_CE_Q_DFFPE_Q_CE_MUX2_LUT8_O.O
-Info:    routing  0.83  15.34 Net next_prev_q_LUT4_I1_I3_LUT3_I2_F_DFFCE_CE_Q_DFFPE_Q_CE (8,5) -> (8,6)
-Info:                          Sink next_prev_q_LUT4_I1_I3_LUT3_I2_F_DFFCE_CE_Q_DFFPE_Q.CE
-Info:      setup  0.04  15.38 Source next_prev_q_LUT4_I1_I3_LUT3_I2_F_DFFCE_CE_Q_DFFPE_Q.CE
-Info: 6.99 ns logic, 8.39 ns routing
-
-Info: Max frequency for clock 'u_npu.clk': 65.02 MHz (PASS at 27.00 MHz)
-
+Info:      logic  0.15  14.03 Source u_npu.u_sram.gen_reg_mem.mem_b3.0.0_ADA_1_LUT4_F_I2_DFFCE_Q_CE_MUX2_LUT5_O.O
+Info:    routing  1.58  15.61 Net u_npu.u_sram.gen_reg_mem.mem_b3.0.0_ADA_1_LUT4_F_I2_DFFCE_Q_CE (4,4) -> (4,4)
+Info:                          Sink u_npu.u_sram.gen_reg_mem.mem_b3.0.0_ADA_1_LUT4_F_I2_DFFCE_Q.CE
+Info:      setup  0.04  15.66 Source u_npu.u_sram.gen_reg_mem.mem_b3.0.0_ADA_1_LUT4_F_I2_DFFCE_Q.CE
+Info: 7.64 ns logic, 8.02 ns routing
+System.Management.Automation.RemoteException
+Info: Max frequency for clock 'u_npu.clk': 63.87 MHz (PASS at 27.00 MHz)
+System.Management.Automation.RemoteException
 Info: Slack histogram:
 Info:  legend: times are in ps
-Info:          * represents 2 endpoint(s)
-Info:          + represents [1,2) endpoint(s)
-Info: [ 21658,  22336) |***+
-Info: [ 22336,  23014) |***************+
-Info: [ 23014,  23692) |*************************+
-Info: [ 23692,  24370) |**************************************+
-Info: [ 24370,  25048) |************************************************************ 
-Info: [ 25048,  25726) |***********************************+
-Info: [ 25726,  26404) |*******************+
-Info: [ 26404,  27082) |****************+
-Info: [ 27082,  27760) |**********+
-Info: [ 27760,  28438) |*************+
-Info: [ 28438,  29116) |******************+
-Info: [ 29116,  29794) |********+
-Info: [ 29794,  30472) |*+
-Info: [ 30472,  31150) | 
-Info: [ 31150,  31828) | 
-Info: [ 31828,  32506) | 
-Info: [ 32506,  33184) |+
-Info: [ 33184,  33862) |+
-Info: [ 33862,  34540) |+
-Info: [ 34540,  35218) |+
-
+Info:          * represents 1 endpoint(s)
+Info:          + represents [1,1) endpoint(s)
+Info: [ 21380,  22067) |****+
+Info: [ 22067,  22754) |*********+
+Info: [ 22754,  23441) |*********+
+Info: [ 23441,  24128) |***************************************+
+Info: [ 24128,  24815) |************************************************************ 
+Info: [ 24815,  25502) |*******************************************************+
+Info: [ 25502,  26189) |********************************************+
+Info: [ 26189,  26876) |*********************+
+Info: [ 26876,  27563) |*****************+
+Info: [ 27563,  28250) |****************************+
+Info: [ 28250,  28937) |*********************+
+Info: [ 28937,  29624) |******************+
+Info: [ 29624,  30311) |***********+
+Info: [ 30311,  30998) |+
+Info: [ 30998,  31685) | 
+Info: [ 31685,  32372) | 
+Info: [ 32372,  33059) |*+
+Info: [ 33059,  33746) |+
+Info: [ 33746,  34433) |+
+Info: [ 34433,  35120) |+
+System.Management.Automation.RemoteException
 Info: Program finished normally.

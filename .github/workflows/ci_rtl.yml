@@ -104,9 +104,29 @@ jobs:
           vvp /tmp/sim_apb2_wb.vvp | tee /tmp/apb2_wb.log
           grep -q "TB_APB2_WB_PASS" /tmp/apb2_wb.log
 
-      - name: Run Integration Testbench - EMCU APB2 + npu_p2_simd4_ppu (64->16->8 MLP)
+      - name: Run Integration Testbench - EMCU APB2 + npu_p2_simd4_ppu (Real CWRU 64->16->10)
         run: |
-          python3 firmware/emcu_npu_p2/gen_mlp_model.py
           iverilog -g2012 -Wall -o /tmp/sim_emcu_npu.vvp rtl/common/npu_sram_wrap.v rtl/common/npu_ppu.v rtl/common/wb_csr_p2.v rtl/p2_simd4/npu_p2_simd4_ppu.v wrappers/fpga_tangnano4k/apb2_to_wishbone_lite.v tb/tb_emcu_npu_p2.v
           vvp /tmp/sim_emcu_npu.vvp | tee /tmp/emcu_npu.log
           grep -q "TB_EMCU_NPU_P2_PASS" /tmp/emcu_npu.log
+
+      - name: Run Real Tri-Modality PyTorch INT8 ML Testbench (300 Held-Out Samples - UCI + CWRU + FSDD)
+        run: |
+          iverilog -g2012 -Ptb_p2_ml_inference.PPU_MODE=1 -Ptb_p2_ml_inference.MEM_TYPE=\"DFF\" -Ptb_p2_ml_inference.VCD_ENABLE=0 -o /tmp/sim_ml_m1.vvp rtl/common/npu_sram_wrap.v rtl/common/npu_ppu.v rtl/common/wb_csr_p2.v rtl/p2_simd4/npu_p2_simd4_ppu.v tb/tb_p2_ml_inference.v
+          vvp /tmp/sim_ml_m1.vvp | tee /tmp/ml_m1.log
+          grep -q "TB_P2_ML_INFERENCE_PASS digits=100 cwru=100 fsdd=100 ppu_mode=1" /tmp/ml_m1.log
+          iverilog -g2012 -Ptb_p2_ml_inference.PPU_MODE=0 -Ptb_p2_ml_inference.MEM_TYPE=\"DFF\" -Ptb_p2_ml_inference.VCD_ENABLE=0 -o /tmp/sim_ml_m0.vvp rtl/common/npu_sram_wrap.v rtl/common/npu_ppu.v rtl/common/wb_csr_p2.v rtl/p2_simd4/npu_p2_simd4_ppu.v tb/tb_p2_ml_inference.v
+          vvp /tmp/sim_ml_m0.vvp | tee /tmp/ml_m0.log
+          grep -q "TB_P2_ML_INFERENCE_PASS digits=100 cwru=100 fsdd=100 ppu_mode=0" /tmp/ml_m0.log
+
+      - name: Run Tiny Tapeout 6x2 SPI Wrapper Testbench (tt_um_ridhoja1_npu_p2_lite)
+        run: |
+          iverilog -g2012 -Wall -o /tmp/sim_tt.vvp rtl/common/npu_sram_wrap.v rtl/common/npu_ppu.v rtl/common/wb_csr_p2.v rtl/p2_simd4/npu_p2_simd4_ppu.v wrappers/tinytapeout/tt_spi_to_wb.v wrappers/tinytapeout/tt_um_ridhoja1_npu_p2_lite.v tb/tb_tt_npu_p2_lite.v
+          vvp /tmp/sim_tt.vvp | tee /tmp/tt.log
+          grep -q "TB_TT_NPU_P2_LITE_PASS" /tmp/tt.log
+
+      - name: Run Caravel user_project_wrapper Integration Testbench (0x3000_0000)
+        run: |
+          iverilog -g2012 -Wall -DSIM_DFF_MEM -o /tmp/sim_caravel.vvp rtl/common/npu_sram_wrap.v rtl/common/npu_ppu.v rtl/common/wb_csr_p2.v rtl/p2_simd4/npu_p2_simd4_ppu.v wrappers/caravel/user_project_wrapper.v tb/tb_caravel_npu_p2.v
+          vvp /tmp/sim_caravel.vvp | tee /tmp/caravel.log
+          grep -q "TB_CARAVEL_NPU_P2_PASS" /tmp/caravel.log

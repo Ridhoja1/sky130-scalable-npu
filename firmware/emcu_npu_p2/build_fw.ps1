@@ -11,8 +11,8 @@ $armBins = Get-ChildItem -Path "C:\Program Files (x86)\Arm GNU Toolchain*","C:\P
     Select-Object -First 1 -ExpandProperty DirectoryName
 if ($armBins) { $env:PATH = "$armBins;" + $env:PATH }
 
-python (Join-Path $fwDir "gen_mlp_model.py")
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$hdr = Join-Path $fwDir "mlp_model_data.h"
+if (-not (Test-Path $hdr)) { throw "Missing $hdr! Run ml/train_export_int8.py --sync-firmware first." }
 
 $elf = Join-Path $build "emcu_npu_p2.elf"
 $bin = Join-Path $build "emcu_npu_p2.bin"

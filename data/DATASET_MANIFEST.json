@@ -1,0 +1,139 @@
+{
+  "generated_utc": "2027-01-01T11:14:30Z",
+  "note": "All raw datasets are archived locally under data/*_raw/ (gitignored) for direct inspection and full reproducibility.",
+  "datasets": {
+    "uci_digits": {
+      "name": "UCI Optical Recognition of Handwritten Digits",
+      "modality": "optical_vision_8x8",
+      "citation": "Alpaydin, E. & Kaynak, C. (1998). Optical Recognition of Handwritten Digits. UCI Machine Learning Repository. DOI: 10.24432/C50P49",
+      "license": "CC BY 4.0",
+      "local_path": "data/uci_digits_raw/uci_digits_1797x64.csv",
+      "samples": 1797,
+      "classes": 10,
+      "size_bytes": 266890,
+      "sha256": "2b5a33cbc63f7ea5ce206f5225be901c16dbf65998181c02b9dd1bb0cf15d533"
+    },
+    "cwru_bearing_12khz": {
+      "name": "Case Western Reserve University (CWRU) Bearing Vibration Dataset (12 kHz Drive-End, 0 HP)",
+      "modality": "industrial_vibration_accelerometer_12khz",
+      "citation": "Smith, W. A. & Randall, R. B. (2015). Rolling element bearing diagnostics using the Case Western Reserve University data: A benchmark study. Mechanical Systems and Signal Processing, 64-65, 100-131. DOI: 10.1016/j.ymssp.2015.04.021",
+      "license": "Public Academic Research Benchmark (Case Western Reserve University Bearing Data Center)",
+      "local_dir": "data/cwru_raw",
+      "classes": 10,
+      "total_size_bytes": 30257048,
+      "files": [
+        {
+          "class_id": 0,
+          "class_name": "normal_0hp",
+          "description": "Normal Baseline (0 HP, 1797 RPM)",
+          "file": "data/cwru_raw/97.mat",
+          "url": "https://engineering.case.edu/sites/default/files/97.mat",
+          "size_bytes": 3903344,
+          "sha256": "16bf48babcf1c7ac224bc1a81cd9eafdb27e42d5cf559761907e067e8eeadf3c"
+        },
+        {
+          "class_id": 1,
+          "class_name": "ir_007_0hp",
+          "description": "Inner Race Fault 0.007 in (0 HP)",
+          "file": "data/cwru_raw/105.mat",
+          "url": "https://engineering.case.edu/sites/default/files/105.mat",
+          "size_bytes": 2910768,
+          "sha256": "f80b0ea04fd06b372a0eaec7c056543ea37e4bb4727a5b173d2a5bacd2aa9cab"
+        },
+        {
+          "class_id": 2,
+          "class_name": "ball_007_0hp",
+          "description": "Ball Fault 0.007 in (0 HP)",
+          "file": "data/cwru_raw/118.mat",
+          "url": "https://engineering.case.edu/sites/default/files/118.mat",
+          "size_bytes": 2942112,
+          "sha256": "b00628f8dd8d1d930af77fa465d1e5cdb385fe259489053f91f3680bda7f640e"
+        },
+        {
+          "class_id": 3,
+          "class_name": "or_007_6oclock",
+          "description": "Outer Race Fault 0.007 in @6:00 (0 HP)",
+          "file": "data/cwru_raw/130.mat",
+          "url": "https://engineering.case.edu/sites/default/files/130.mat",
+          "size_bytes": 2928192,
+          "sha256": "35a095307d0971477049b343a1b5981dde465a58fb7f233ad89b035068c1717d"
+        },
+        {
+          "class_id": 4,
+          "class_name": "ir_014_0hp",
+          "description": "Inner Race Fault 0.014 in (0 HP)",
+          "file": "data/cwru_raw/169.mat",
+          "url": "https://engineering.case.edu/sites/default/files/169.mat",
+          "size_bytes": 2924712,
+          "sha256": "f5448673725c4ea2735fe7d3fe4b16ad82b217eac6b62c4bf351c4549b0a5229"
+        },
+        {
+          "class_id": 5,
+          "class_name": "ball_014_0hp",
+          "description": "Ball Fault 0.014 in (0 HP)",
+          "file": "data/cwru_raw/185.mat",
+          "url": "https://engineering.case.edu/sites/default/files/185.mat",
+          "size_bytes": 2924712,
+          "sha256": "5bea2c60f177215ba3ec4ae287faf745d7e14aed1a12efe9e37b27c27044bafc"
+        },
+        {
+          "class_id": 6,
+          "class_name": "or_014_6oclock",
+          "description": "Outer Race Fault 0.014 in @6:00 (0 HP)",
+          "file": "data/cwru_raw/197.mat",
+          "url": "https://engineering.case.edu/sites/default/files/197.mat",
+          "size_bytes": 2924712,
+          "sha256": "fa571b47cd942f9514a920b403fb7c053cd442bb2963a360a96d0f61432f03e9"
+        },
+        {
+          "class_id": 7,
+          "class_name": "ir_021_0hp",
+          "description": "Inner Race Fault 0.021 in (0 HP)",
+          "file": "data/cwru_raw/209.mat",
+          "url": "https://engineering.case.edu/sites/default/files/209.mat",
+          "size_bytes": 2931672,
+          "sha256": "9f723d6d9d2eba714c6dc50f99321dffa73d8b1e4d3605675b2c2251511eff80"
+        },
+        {
+          "class_id": 8,
+          "class_name": "ball_021_0hp",
+          "description": "Ball Fault 0.021 in (0 HP)",
+          "file": "data/cwru_raw/222.mat",
+          "url": "https://engineering.case.edu/sites/default/files/222.mat",
+          "size_bytes": 2928192,
+          "sha256": "fcc0ee740fa123b1f4683f555458891719efb2857afd9fdee63e8fde0ed14469"
+        },
+        {
+          "class_id": 9,
+          "class_name": "or_021_6oclock",
+          "description": "Outer Race Fault 0.021 in @6:00 (0 HP)",
+          "file": "data/cwru_raw/234.mat",
+          "url": "https://engineering.case.edu/sites/default/files/234.mat",
+          "size_bytes": 2938632,
+          "sha256": "ebcbdb96612e8085bbdbf81f0e5e8e8a8d1a693d1ec559c4894f7792771aa9b2"
+        }
+      ]
+    },
+    "fsdd_spoken_audio": {
+      "name": "Free Spoken Digit Dataset (FSDD)",
+      "modality": "human_speech_audio_8khz",
+      "citation": "Jackson, Z. et al. (2018). Jakobovski/free-spoken-digit-dataset (v1.0.10). Zenodo. DOI: 10.5281/zenodo.1342401",
+      "license": "CC BY-SA 4.0",
+      "url": "https://codeload.github.com/Jakobovski/free-spoken-digit-dataset/tar.gz/refs/heads/master",
+      "local_dir": "data/fsdd_raw/recordings",
+      "recordings": 3000,
+      "speakers": [
+        "george",
+        "jackson",
+        "lucas",
+        "nicolas",
+        "theo",
+        "yweweler"
+      ],
+      "classes": 10,
+      "total_wav_bytes": 21128848,
+      "archive_sha256": "f66f24f7cd07407ef35d47687fb167b9773b875b67aa181ae851b4ce47a33c28",
+      "recordings_index_sha256": "8eec8286c24bf1bd2cbb3a0a047e98a05d2fdb37be3c0b3ce831e10c35ee16b3"
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "DESIGN_NAME": "user_project_wrapper",
+  "VERILOG_FILES": [
+    "dir::../../wrappers/caravel/user_project_wrapper.v"
+  ],
+  "CLOCK_PORT": "wb_clk_i",
+  "CLOCK_PERIOD": 25.0,
+  "PNR_SDC_FILE": "dir::constraints.sdc",
+  "SIGNOFF_SDC_FILE": "dir::constraints.sdc",
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [0, 0, 2920, 3520],
+  "CORE_AREA": [1000.04, 1300.16, 1919.58, 2219.52],
+  "PL_TARGET_DENSITY_PCT": 40,
+  "RT_MAX_LAYER": "met4",
+  "PDN_MULTILAYER": true,
+  "PDN_VERTICAL_LAYER": "met4",
+  "PDN_HORIZONTAL_LAYER": "met5",
+  "PDN_CORE_RING": true,
+  "PDN_VWIDTH": 3.1,
+  "PDN_HWIDTH": 3.1,
+  "PDN_VSPACING": 1.7,
+  "PDN_HSPACING": 1.7,
+  "PDN_VPITCH": 180.0,
+  "PDN_HPITCH": 153.18,
+  "PDN_VOFFSET": 20.0,
+  "PDN_HOFFSET": 54.62,
+  "VDD_NETS": ["vccd1"],
+  "GND_NETS": ["vssd1"],
+  "VERILOG_POWER_DEFINE": "USE_POWER_PINS",
+  "PDN_MACRO_CONNECTIONS": [
+    "u_npu_p2 vccd1 vssd1 vccd1 vssd1"
+  ],
+  "PDN_HORIZONTAL_HALO": 15,
+  "PDN_VERTICAL_HALO": 15,
+  "FP_MACRO_HORIZONTAL_HALO": 20,
+  "FP_MACRO_VERTICAL_HALO": 20,
+  "MACROS": {
+    "npu_p2_simd4_ppu": {
+      "gds": [
+        "dir::../../macros/npu_p2_simd4_ppu/npu_p2_simd4_ppu.gds"
+      ],
+      "lef": [
+        "dir::../../macros/npu_p2_simd4_ppu/npu_p2_simd4_ppu.lef"
+      ],
+      "vh": [
+        "dir::npu_p2_simd4_ppu_bb.v"
+      ],
+      "pnl": [
+        "dir::../../macros/npu_p2_simd4_ppu/npu_p2_simd4_ppu.pnl.v"
+      ],
+      "lib": {
+        "*_tt_025C_1v80": [
+          "dir::../../macros/npu_p2_simd4_ppu/npu_p2_simd4_ppu__nom_tt_025C_1v80.lib"
+        ],
+        "*_ss_100C_1v60": [
+          "dir::../../macros/npu_p2_simd4_ppu/npu_p2_simd4_ppu__nom_ss_100C_1v60.lib"
+        ],
+        "*_ff_n40C_1v95": [
+          "dir::../../macros/npu_p2_simd4_ppu/npu_p2_simd4_ppu__nom_ff_n40C_1v95.lib"
+        ]
+      },
+      "spice": [
+        "dir::../../macros/npu_p2_simd4_ppu/npu_p2_simd4_ppu.spice"
+      ],
+      "instances": {
+        "u_npu_p2": {
+          "location": [1080.08, 1400.80],
+          "orientation": "N"
+        }
+      }
+    }
+  },
+  "GRT_ALLOW_CONGESTION": false,
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "RUN_POST_GRT_RESIZER_TIMING": true,
+  "PRIMARY_GDSII_STREAMOUT_TOOL": "klayout",
+  "MAGIC_DRC_USE_GDS": true,
+  "MAGIC_DRC_MAGLEFS": [
+    "pdk_dir::libs.ref/sky130_sram_macros/maglef/sky130_sram_1kbyte_1rw1r_32x256_8.mag"
+  ],
+  "RUN_LINTER": true,
+  "RUN_KLAYOUT_DRC": true,
+  "RUN_MAGIC_DRC": true,
+  "RUN_LVS": true
+}

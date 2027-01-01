@@ -311,8 +311,8 @@ module npu_p2_emcu_top (
         .irq_o    (npu_irq_unused)
     );
 
-    // Pin 10 LED (active-low on Tang Nano 4K): led_ctrl=1 drives LED ON (0)
-    assign led = ~led_ctrl;
+    // Pin 10 User LED (active-high on Tang Nano 4K, near HDMI): led_ctrl=1 drives LED ON (1)
+    assign led = led_ctrl;
 
     // -------------------------------------------------------------------------
     // 8 KB Internal CPU SRAM (4 x 2 KB SDPB Byte-Enable Blocks @ 0x2000_0000)

@@ -4,13 +4,13 @@ module tb_fpga_p1_smoke;
     reg  clk_27m;
     reg  btn_rst_n;
     reg  btn_next_n;
-    wire led_pass_n;
+    wire led_pass;
 
     npu_p1_tangnano4k dut (
         .clk_27m    (clk_27m),
         .btn_rst_n  (btn_rst_n),
         .btn_next_n (btn_next_n),
-        .led_pass_n (led_pass_n)
+        .led_pass (led_pass)
     );
 
     initial clk_27m = 1'b0;
@@ -35,8 +35,8 @@ module tb_fpga_p1_smoke;
             $display("FAIL FPGA self-test timeout after %0d cycles", cycles);
             $fatal(1);
         end
-        if (!dut.all_pass_q || led_pass_n !== 1'b0) begin
-            $display("FAIL FPGA self-test all_pass=%b led_pass_n=%b", dut.all_pass_q, led_pass_n);
+        if (!dut.all_pass_q || led_pass !== 1'b1) begin
+            $display("FAIL FPGA self-test all_pass=%b led_pass=%b", dut.all_pass_q, led_pass);
             $fatal(1);
         end
 
@@ -52,7 +52,7 @@ module tb_fpga_p1_smoke;
             @(posedge clk_27m);
             cycles = cycles + 1;
         end
-        if (!dut.all_pass_q || led_pass_n !== 1'b0) begin
+        if (!dut.all_pass_q || led_pass !== 1'b1) begin
             $display("FAIL FPGA re-trigger self-test all_pass=%b", dut.all_pass_q);
             $fatal(1);
         end

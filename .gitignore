@@ -5,6 +5,7 @@
 *.pnl.v
 *.nl.v
 *.vvp
+*_activity.vcd
 *.fs
 *.elf
 *.bin
@@ -23,3 +24,6 @@ __pycache__/
 .env
 *.key
 *.pem
+# Locally archived bulk raw datasets (inspectable on disk; DATASET_MANIFEST.json + download script tracked)
+data/*_raw/
+data/processed/*.npz

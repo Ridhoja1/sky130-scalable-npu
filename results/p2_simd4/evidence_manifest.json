@@ -3,7 +3,7 @@
   "top_module": "npu_p2_simd4_ppu",
   "timestamp_utc": "2026-12-31T17:27:08Z",
   "runtime_env": "wsl2_librelane_extracted",
-  "rtl_sha256": "2066253e27d77672282151f6b080b7b63da0657363a999891d8df24f5be026f9",
+  "rtl_sha256": "e8136fded96d628e82ddacf478123c02194f9d26e0769768356bfc2ea53e95b1",
   "liberty_sha256": "8e78e14442062dba34d414fca6490b2f6b96038d4510d1438ca44fee31487135",
   "sram_macro_liberty_sha256": "f36f91f35700d936c1c82aeaffed0084b938aceed60551588ae9a02cbd706f56",
   "rt_max_layer": "met4",

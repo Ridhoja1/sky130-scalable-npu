@@ -4,7 +4,7 @@
 IO_LOC "clk" 45;
 IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 
-// Onboard User LED (3.3V Bank, Active-Low)
+// Onboard User LED near HDMI (3.3V Bank, Active-High: 1=ON, 0=OFF; LED near USB-C is PWR)
 IO_LOC "led" 10;
 IO_PORT "led" IO_TYPE=LVCMOS33 DRIVE=8 PULL_MODE=NONE;
 

@@ -34,12 +34,12 @@ module npu_sram_wrap #(
                 .csb0   (~p0_en),
                 .web0   (~p0_we),
                 .wmask0 (p0_wmask),
-                .addr0  (p0_addr[7:0]),
+                .addr0  (p0_addr),
                 .din0   (p0_din),
                 .dout0  (p0_dout),
                 .clk1   (clk),
                 .csb1   (~p1_en),
-                .addr1  (p1_addr[7:0]),
+                .addr1  (p1_addr),
                 .dout1  (p1_dout)
             );
         end else begin : gen_reg_mem

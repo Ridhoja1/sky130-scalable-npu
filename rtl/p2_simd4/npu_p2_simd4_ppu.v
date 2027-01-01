@@ -3,8 +3,10 @@
 // Phase 2 Scalable Host-Agnostic INT8 NPU Core (4-Lane SIMD + Dual-Mode PPU)
 // Pure Verilog-2005 for LibreLane 3.0.16 SKY130A (met4) and Gowin FPGA synthesis.
 module npu_p2_simd4_ppu #(
-    parameter MEM_TYPE = "OPENRAM", // "DFF" | "FPGA_BSRAM" | "OPENRAM"
-    parameter PPU_MODE = 1          // 0 = Lite (1-cyc), 1 = Full TFLite M0 + per-ch bias (2-cyc)
+    parameter MEM_TYPE    = "OPENRAM", // "DFF" | "FPGA_BSRAM" | "OPENRAM"
+    parameter PPU_MODE    = 1,         // 0 = Lite (2-cyc), 1 = Full TFLite M0 + per-ch bias (4-cyc)
+    parameter SRAM_ADDR_W = 8,         // 8 = 256x32b (1 KB OpenRAM/FPGA); 4 = 16x32b (64 B Tiny Tapeout 4x2)
+    parameter OUT_BUF_AW  = 4          // 4 = 16x32b (OpenRAM/FPGA); 2 = 4x32b (Tiny Tapeout 4x2)
 ) (
 `ifdef USE_POWER_PINS
     inout wire vccd1,
@@ -71,8 +73,9 @@ module npu_p2_simd4_ppu #(
     // Registered-only busy signal (matches Phase 1 discipline)
     wire core_busy = (state_q != S_IDLE) || start_pulse;
 
-    // Internal 16 x 32-bit Output Buffer (bank 2, 0x3000..0x303C)
-    reg [31:0] out_buf [0:15];
+    // Internal Output Buffer (bank 2, 0x3000..; default 16x32b, compact 4x32b for Tiny Tapeout)
+    localparam OUT_BUF_DEPTH = (1 << OUT_BUF_AW);
+    reg [31:0] out_buf [0:OUT_BUF_DEPTH-1];
 
     // Optional 16 x 32-bit Per-Channel Bias Table (bank 3, 0x4000..0x403C, PPU_MODE != 0)
     wire [31:0] bias_tbl_host_rdata;
@@ -118,34 +121,38 @@ module npu_p2_simd4_ppu #(
     reg        host_rd_aux_q;
     reg [31:0] aux_dout_q;
 
-    // SRAM 1RW1R addressing: words 0..127 = Act (Port 0 RW), words 128..255 = Wt (Port 1 R)
+    localparam BANK_ADDR_W       = SRAM_ADDR_W - 1;
+    localparam [15:0] MAX_K_WORDS = (16'd1 << BANK_ADDR_W);
+
+    // SRAM 1RW1R addressing: lower half = Act (Port 0 RW), upper half = Wt (Port 1 R)
     // Pipelined schedule: S_PREFETCH fetches word 0; S_PIPE latches word 0 & fetches word 1;
     // S_MAC accumulates act_pipe_q/wt_pipe_q (word_idx_q), latches word_idx_q+1 & fetches word_idx_q+2.
-    wire [7:0]  eff_k_words   = (k_len > 16'd128) ? 8'd128 : k_len[7:0];
-    wire [7:0]  next_word     = word_idx_q + 8'd1;
-    wire [7:0]  fetch_word    = word_idx_q + 8'd2;
-    wire        core_rd_en    = (state_q == S_PREFETCH) ||
-                                ((state_q == S_PIPE) && (k_target_q > 8'd1)) ||
-                                ((state_q == S_MAC)  && (fetch_word < k_target_q));
-    wire [6:0]  core_word_idx = (state_q == S_PREFETCH) ? 7'd0 :
-                                ((state_q == S_PIPE)    ? 7'd1 : fetch_word[6:0]);
+    wire [7:0]             eff_k_words   = (k_len > MAX_K_WORDS) ? MAX_K_WORDS[7:0] : k_len[7:0];
+    wire [7:0]             next_word     = word_idx_q + 8'd1;
+    wire [7:0]             fetch_word    = word_idx_q + 8'd2;
+    wire                   core_rd_en    = (state_q == S_PREFETCH) ||
+                                           ((state_q == S_PIPE) && (k_target_q > 8'd1)) ||
+                                           ((state_q == S_MAC)  && (fetch_word < k_target_q));
+    wire [BANK_ADDR_W-1:0] core_word_idx = (state_q == S_PREFETCH) ? {BANK_ADDR_W{1'b0}} :
+                                           ((state_q == S_PIPE)    ? {{(BANK_ADDR_W-1){1'b0}}, 1'b1} :
+                                                                     fetch_word[BANK_ADDR_W-1:0]);
 
-    wire        host_is_sram = (host_mem_bank == 2'd0) || (host_mem_bank == 2'd1);
-    wire        host_is_aux  = (host_mem_bank == 2'd2) || (host_mem_bank == 2'd3);
-    wire [7:0]  host_sram_addr = {host_mem_bank[0], host_mem_word_addr[6:0]};
+    wire                   host_is_sram   = (host_mem_bank == 2'd0) || (host_mem_bank == 2'd1);
+    wire                   host_is_aux    = (host_mem_bank == 2'd2) || (host_mem_bank == 2'd3);
+    wire [SRAM_ADDR_W-1:0] host_sram_addr = {host_mem_bank[0], host_mem_word_addr[BANK_ADDR_W-1:0]};
 
-    wire        sram_p0_en    = core_rd_en ? 1'b1 : (host_mem_en && host_is_sram);
-    wire        sram_p0_we    = core_rd_en ? 1'b0 : (host_mem_we && host_is_sram);
-    wire [3:0]  sram_p0_wmask = core_rd_en ? 4'b0000 : host_mem_wmask;
-    wire [7:0]  sram_p0_addr  = core_rd_en ? {1'b0, core_word_idx} : host_sram_addr;
-    wire [31:0] sram_p0_din   = host_mem_din;
-    wire [31:0] sram_p0_dout;
+    wire                   sram_p0_en    = core_rd_en ? 1'b1 : (host_mem_en && host_is_sram);
+    wire                   sram_p0_we    = core_rd_en ? 1'b0 : (host_mem_we && host_is_sram);
+    wire [3:0]             sram_p0_wmask = core_rd_en ? 4'b0000 : host_mem_wmask;
+    wire [SRAM_ADDR_W-1:0] sram_p0_addr  = core_rd_en ? {1'b0, core_word_idx} : host_sram_addr;
+    wire [31:0]            sram_p0_din   = host_mem_din;
+    wire [31:0]            sram_p0_dout;
 
     assign host_mem_dout = host_rd_aux_q ? aux_dout_q : sram_p0_dout;
 
-    wire        sram_p1_en    = core_rd_en;
-    wire [7:0]  sram_p1_addr  = {1'b1, core_word_idx};
-    wire [31:0] sram_p1_dout;
+    wire                   sram_p1_en    = core_rd_en;
+    wire [SRAM_ADDR_W-1:0] sram_p1_addr  = {1'b1, core_word_idx};
+    wire [31:0]            sram_p1_dout;
 
     // Wishbone-Lite CSR slave (locked instance name: u_wb_csr)
     wb_csr_p2 #(
@@ -194,9 +201,9 @@ module npu_p2_simd4_ppu #(
         .mem_dout_i        (host_mem_dout)
     );
 
-    // 1RW1R 256 x 32-bit SRAM macro wrapper (locked instance name: u_sram)
+    // 1RW1R parameterizable SRAM macro wrapper (locked instance name: u_sram)
     npu_sram_wrap #(
-        .ADDR_W   (8),
+        .ADDR_W   (SRAM_ADDR_W),
         .DATA_W   (32),
         .MEM_TYPE (MEM_TYPE)
     ) u_sram (
@@ -278,7 +285,7 @@ module npu_p2_simd4_ppu #(
             sat_pulse_q   <= 1'b0;
             host_rd_aux_q <= 1'b0;
             aux_dout_q    <= 32'd0;
-            for (oi = 0; oi < 16; oi = oi + 1) begin
+            for (oi = 0; oi < OUT_BUF_DEPTH; oi = oi + 1) begin
                 out_buf[oi] <= 32'd0;
             end
         end else if (soft_rst) begin
@@ -292,7 +299,7 @@ module npu_p2_simd4_ppu #(
             sat_pulse_q   <= 1'b0;
             host_rd_aux_q <= 1'b0;
             aux_dout_q    <= 32'd0;
-            for (oi = 0; oi < 16; oi = oi + 1) begin
+            for (oi = 0; oi < OUT_BUF_DEPTH; oi = oi + 1) begin
                 out_buf[oi] <= 32'd0;
             end
         end else begin
@@ -303,7 +310,7 @@ module npu_p2_simd4_ppu #(
             if (host_mem_en && !host_mem_we) begin
                 host_rd_aux_q <= host_is_aux;
                 if (host_mem_bank == 2'd2) begin
-                    aux_dout_q <= out_buf[host_mem_word_addr[3:0]];
+                    aux_dout_q <= out_buf[host_mem_word_addr[OUT_BUF_AW-1:0]];
                 end else if (host_mem_bank == 2'd3) begin
                     aux_dout_q <= bias_tbl_host_rdata;
                 end else begin
@@ -312,10 +319,10 @@ module npu_p2_simd4_ppu #(
             end
 
             if (host_mem_en && host_mem_we && (host_mem_bank == 2'd2)) begin
-                if (host_mem_wmask[0]) out_buf[host_mem_word_addr[3:0]][7:0]   <= host_mem_din[7:0];
-                if (host_mem_wmask[1]) out_buf[host_mem_word_addr[3:0]][15:8]  <= host_mem_din[15:8];
-                if (host_mem_wmask[2]) out_buf[host_mem_word_addr[3:0]][23:16] <= host_mem_din[23:16];
-                if (host_mem_wmask[3]) out_buf[host_mem_word_addr[3:0]][31:24] <= host_mem_din[31:24];
+                if (host_mem_wmask[0]) out_buf[host_mem_word_addr[OUT_BUF_AW-1:0]][7:0]   <= host_mem_din[7:0];
+                if (host_mem_wmask[1]) out_buf[host_mem_word_addr[OUT_BUF_AW-1:0]][15:8]  <= host_mem_din[15:8];
+                if (host_mem_wmask[2]) out_buf[host_mem_word_addr[OUT_BUF_AW-1:0]][23:16] <= host_mem_din[23:16];
+                if (host_mem_wmask[3]) out_buf[host_mem_word_addr[OUT_BUF_AW-1:0]][31:24] <= host_mem_din[31:24];
             end
 
             case (state_q)
@@ -367,7 +374,7 @@ module npu_p2_simd4_ppu #(
 
                 S_PPU_WAIT: begin
                     if (ppu_valid_o) begin
-                        out_buf[ch_idx] <= quant_en ? {24'd0, ppu_out_int8} : ppu_out_raw32;
+                        out_buf[ch_idx[OUT_BUF_AW-1:0]] <= quant_en ? {24'd0, ppu_out_int8} : ppu_out_raw32;
                         sat_pulse_q     <= ppu_sat_flag;
                         done_pulse_q    <= 1'b1;
                         state_q         <= S_IDLE;

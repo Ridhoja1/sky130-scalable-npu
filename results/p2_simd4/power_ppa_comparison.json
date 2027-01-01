@@ -1,0 +1,148 @@
+{
+  "methodology": {
+    "tool": "OpenSTA 2.7.0 + OpenROAD OpenRCX (LibreLane 3.0.16)",
+    "pdk": "sky130A (sky130_fd_sc_hd__tt_025C_1v80 + OpenRAM TT_1p8V_25C)",
+    "clock_mhz": 40.0,
+    "netlists": "Post-layout routed gate-level .nl.v + extracted nom .spef + Icarus gate-level VCD",
+    "gate_level_ml_bit_exact_verified": true
+  },
+  "phases": {
+    "phase0_yekvo8": {
+      "phase": "Phase 0",
+      "design": "yekvo8",
+      "clock_mhz": 40.0,
+      "corner": "nom_tt_025C_1v80",
+      "die_area_mm2": 0.1555,
+      "stdcells": 9207,
+      "macros": 0,
+      "vectorless_librelane_mw": 4.7538,
+      "vcd_active_power": {
+        "vcd_internal_mw": 2.521,
+        "vcd_switching_mw": 1.3865,
+        "vcd_leakage_mw": 7.9e-05,
+        "vcd_total_mw": 3.9076,
+        "group_breakdown": {
+          "sequential_mw": 1.7537,
+          "combinational_mw": 0.3254,
+          "clock_mw": 1.8284,
+          "macro_mw": 0.0,
+          "pad_mw": 0.0
+        }
+      },
+      "workload": {
+        "macs_executed": 16,
+        "active_cycles": 448,
+        "effective_macs_per_cycle": 0.0357,
+        "peak_macs_per_cycle": 0.03571428571428571
+      },
+      "efficiency": {
+        "energy_pj_per_mac": 2735.32,
+        "peak_throughput_gops": 0.0029,
+        "effective_throughput_gops": 0.0029,
+        "area_efficiency_peak_gops_per_mm2": 0.0184,
+        "energy_efficiency_peak_gops_per_w": 0.73,
+        "energy_efficiency_eff_gops_per_w": 0.73
+      }
+    },
+    "phase1_npu_p1_mac32": {
+      "phase": "Phase 1",
+      "design": "npu_p1_mac32",
+      "clock_mhz": 40.0,
+      "corner": "nom_tt_025C_1v80",
+      "die_area_mm2": 0.47425,
+      "stdcells": 27319,
+      "macros": 0,
+      "vectorless_librelane_mw": 15.2917,
+      "vcd_active_power": {
+        "vcd_internal_mw": 10.0222,
+        "vcd_switching_mw": 5.3757,
+        "vcd_leakage_mw": 0.000251,
+        "vcd_total_mw": 15.3981,
+        "group_breakdown": {
+          "sequential_mw": 6.9671,
+          "combinational_mw": 1.4496,
+          "clock_mw": 6.9814,
+          "macro_mw": 0.0,
+          "pad_mw": 0.0
+        }
+      },
+      "workload": {
+        "macs_executed": 256,
+        "active_cycles": 258,
+        "effective_macs_per_cycle": 0.9922,
+        "peak_macs_per_cycle": 1.0
+      },
+      "efficiency": {
+        "energy_pj_per_mac": 387.96,
+        "peak_throughput_gops": 0.08,
+        "effective_throughput_gops": 0.0794,
+        "area_efficiency_peak_gops_per_mm2": 0.1687,
+        "energy_efficiency_peak_gops_per_w": 5.2,
+        "energy_efficiency_eff_gops_per_w": 5.16
+      }
+    },
+    "phase2_npu_p2_simd4_ppu": {
+      "phase": "Phase 2",
+      "design": "npu_p2_simd4_ppu",
+      "clock_mhz": 40.0,
+      "corner": "nom_tt_025C_1v80",
+      "die_area_mm2": 0.5472,
+      "stdcells": 18751,
+      "macros": 1,
+      "vectorless_librelane_mw": 9.215,
+      "vcd_active_power": {
+        "vcd_internal_mw": 5.8235,
+        "vcd_switching_mw": 1.9615,
+        "vcd_leakage_mw": 0.009678,
+        "vcd_total_mw": 7.7946,
+        "group_breakdown": {
+          "sequential_mw": 2.9402,
+          "combinational_mw": 0.8685,
+          "clock_mw": 2.4422,
+          "macro_mw": 1.5438,
+          "pad_mw": 0.0
+        }
+      },
+      "workload": {
+        "macs_executed": 512,
+        "active_cycles": 136,
+        "effective_macs_per_cycle": 3.7647,
+        "peak_macs_per_cycle": 4.0
+      },
+      "efficiency": {
+        "energy_pj_per_mac": 51.76,
+        "peak_throughput_gops": 0.32,
+        "effective_throughput_gops": 0.3012,
+        "area_efficiency_peak_gops_per_mm2": 0.5848,
+        "energy_efficiency_peak_gops_per_w": 41.05,
+        "energy_efficiency_eff_gops_per_w": 38.64
+      }
+    }
+  },
+  "phase2_end_to_end_uci_digits_ml_window": {
+    "topology": "64 -> 16 -> 10 (1,184 real INT8 MACs, bit-exact on post-layout gate-level netlist)",
+    "core_compute_cycles_per_inference": 504,
+    "core_compute_latency_us": 12.6,
+    "core_compute_energy_nj_per_inference": 98.21,
+    "full_bus_plus_compute_avg_power_mw": 7.0543,
+    "full_bus_plus_compute_breakdown": {
+      "vcd_internal_mw": 5.5508,
+      "vcd_switching_mw": 1.4938,
+      "vcd_leakage_mw": 0.009676,
+      "vcd_total_mw": 7.0543,
+      "group_breakdown": {
+        "sequential_mw": 2.7251,
+        "combinational_mw": 0.3432,
+        "clock_mw": 2.4422,
+        "macro_mw": 1.5438,
+        "pad_mw": 0.0
+      }
+    }
+  },
+  "speedup_and_efficiency_gains": {
+    "p2_vs_p0_energy_per_mac_reduction_x": 52.85,
+    "p2_vs_p1_energy_per_mac_reduction_x": 7.5,
+    "p2_vs_p1_area_efficiency_gain_x": 3.47,
+    "p2_vs_p0_throughput_gain_x": 103.86
+  }
+}

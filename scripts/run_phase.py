@@ -73,6 +73,43 @@ PHASE_SPECS = {
         "klayout_drc_full_gds": True,
         "primary_gdsii_streamout_tool": "klayout",
     },
+    "tt": {
+        "name": "tt_p2_lite",
+        "top": "tt_um_ridhoja1_npu_p2_lite",
+        "rtl": [
+            "rtl/common/npu_sram_wrap.v",
+            "rtl/common/npu_ppu.v",
+            "rtl/common/wb_csr_p2.v",
+            "rtl/p2_simd4/npu_p2_simd4_ppu.v",
+            "wrappers/tinytapeout/tt_spi_to_wb.v",
+            "wrappers/tinytapeout/tt_um_ridhoja1_npu_p2_lite.v",
+        ],
+        "unit_tbs": [],
+        "golden_script": None,
+        "main_tb": "tb/tb_tt_npu_p2_lite.v",
+        "pass_marker": "TB_TT_NPU_P2_LITE_PASS",
+        "expected_cases": 1,
+        "config": "config/tt_p2_lite/config.json",
+        "results_dir": "results/tt_p2_lite",
+        "pdn_multilayer": False,
+    },
+    "caravel": {
+        "name": "caravel_p2",
+        "top": "user_project_wrapper",
+        "rtl": [
+            "wrappers/caravel/user_project_wrapper.v",
+        ],
+        "unit_tbs": [],
+        "golden_script": None,
+        "main_tb": "tb/tb_caravel_npu_p2.v",
+        "pass_marker": "TB_CARAVEL_NPU_P2_PASS",
+        "expected_cases": 4,
+        "config": "config/caravel_p2/config.json",
+        "results_dir": "results/caravel_p2",
+        "pdn_multilayer": True,
+        "stage_p2_macro": True,
+        "primary_gdsii_streamout_tool": "klayout",
+    },
 }
 
 
@@ -197,7 +234,8 @@ def run_sim(spec: dict, runner: list[str], pdk_root: Path | None = None) -> dict
     work_tmp = Path("/tmp") / f"npu_{spec['name']}_sim"
     work_tmp.mkdir(parents=True, exist_ok=True)
 
-    run_cmd([sys.executable, str(ROOT / spec["golden_script"])])
+    if spec.get("golden_script"):
+        run_cmd([sys.executable, str(ROOT / spec["golden_script"])])
 
     iverilog_cmd = runner + ["iverilog"] if runner else ["iverilog"]
     vvp_cmd = runner + ["vvp"] if runner else ["vvp"]
@@ -448,6 +486,26 @@ def run_gds(spec: dict, runner: list[str], pdk_root: Path) -> dict:
         dst_rtl = work_dir / rel_rtl
         dst_rtl.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / rel_rtl, dst_rtl)
+
+    if spec.get("stage_p2_macro"):
+        p2_final = HOME_RUNTIME / "work/librelane_p2_simd4/config/p2_simd4/runs/p2_simd4_r5/final"
+        if not (p2_final / "gds/npu_p2_simd4_ppu.gds").is_file():
+            raise RuntimeError(f"Signed-off P2 macro final dir not found: {p2_final}")
+        m_dst = work_dir / "macros/npu_p2_simd4_ppu"
+        m_dst.mkdir(parents=True, exist_ok=True)
+        for sub, fname in [
+            ("gds", "npu_p2_simd4_ppu.gds"),
+            ("lef", "npu_p2_simd4_ppu.lef"),
+            ("spice", "npu_p2_simd4_ppu.spice"),
+            ("mag", "npu_p2_simd4_ppu.mag"),
+            ("pnl", "npu_p2_simd4_ppu.pnl.v"),
+            ("lib/nom_tt_025C_1v80", "npu_p2_simd4_ppu__nom_tt_025C_1v80.lib"),
+            ("lib/nom_ss_100C_1v60", "npu_p2_simd4_ppu__nom_ss_100C_1v60.lib"),
+            ("lib/nom_ff_n40C_1v95", "npu_p2_simd4_ppu__nom_ff_n40C_1v95.lib"),
+        ]:
+            src_f = p2_final / sub / fname
+            if src_f.is_file():
+                shutil.copy2(src_f, m_dst / fname)
 
     env = os.environ.copy()
     env["APPIMAGE_EXTRACT_AND_RUN"] = "1"

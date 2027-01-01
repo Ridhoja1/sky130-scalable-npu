@@ -1,0 +1,30 @@
+{
+  "DESIGN_NAME": "tt_um_ridhoja1_npu_p2_lite",
+  "VERILOG_FILES": [
+    "dir::../../rtl/common/npu_sram_wrap.v",
+    "dir::../../rtl/common/npu_ppu.v",
+    "dir::../../rtl/common/wb_csr_p2.v",
+    "dir::../../rtl/p2_simd4/npu_p2_simd4_ppu.v",
+    "dir::../../wrappers/tinytapeout/tt_spi_to_wb.v",
+    "dir::../../wrappers/tinytapeout/tt_um_ridhoja1_npu_p2_lite.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 25.0,
+  "PNR_SDC_FILE": "dir::constraints.sdc",
+  "SIGNOFF_SDC_FILE": "dir::constraints.sdc",
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [0, 0, 1007.40, 225.76],
+  "CORE_AREA": [5.52, 10.88, 1001.88, 214.88],
+  "SYNTH_STRATEGY": "AREA 0",
+  "PL_TARGET_DENSITY_PCT": 55,
+  "RT_MAX_LAYER": "met4",
+  "PDN_MULTILAYER": false,
+  "VDD_NETS": ["VPWR"],
+  "GND_NETS": ["VGND"],
+  "VERILOG_POWER_DEFINE": "USE_POWER_PINS",
+  "GRT_ALLOW_CONGESTION": false,
+  "RUN_LINTER": true,
+  "RUN_KLAYOUT_DRC": true,
+  "RUN_MAGIC_DRC": true,
+  "RUN_LVS": true
+}

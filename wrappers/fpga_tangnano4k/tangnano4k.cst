@@ -1,11 +1,11 @@
 // Constraints for Sipeed Tang Nano 4K (GW1NSR-LV4CQN48PC6/I5)
-// Verified physical pinout (27 MHz crystal, active-low LED, 1.8V active-low buttons)
+// Verified physical pinout (27 MHz crystal, active-high User LED near HDMI, 1.8V active-low buttons)
 
 IO_LOC "clk_27m" 45;
 IO_PORT "clk_27m" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 
-IO_LOC "led_pass_n" 10;
-IO_PORT "led_pass_n" IO_TYPE=LVCMOS33 DRIVE=8 PULL_MODE=NONE;
+IO_LOC "led_pass" 10;
+IO_PORT "led_pass" IO_TYPE=LVCMOS33 DRIVE=8 PULL_MODE=NONE;
 
 IO_LOC "btn_rst_n" 14;
 IO_PORT "btn_rst_n" IO_TYPE=LVCMOS18 PULL_MODE=UP;

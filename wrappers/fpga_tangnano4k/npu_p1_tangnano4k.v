@@ -2,12 +2,12 @@
 
 // Standalone Sipeed Tang Nano 4K (GW1NSR-LV4CQN48PC6/I5) hardware self-test wrapper
 // No external USB-TTL required: preloads 5 vectors (4 YEKVO + 1 Signed INT8) over
-// internal Wishbone-Lite master and drives onboard active-low LED (solid ON = PASS, blink = FAIL).
+// internal Wishbone-Lite master and drives onboard Pin 10 LED near HDMI (active-high: solid ON = PASS, blink = FAIL).
 module npu_p1_tangnano4k (
     input  wire clk_27m,
     input  wire btn_rst_n,
     input  wire btn_next_n,
-    output wire led_pass_n
+    output wire led_pass
 );
     // Two-flop synchronizers for physical buttons
     reg [1:0] rst_sync_q;
@@ -205,6 +205,6 @@ module npu_p1_tangnano4k (
         end
     end
 
-    // Active-low LED: solid ON (0) when PASS, slow blink when FAIL or running
-    assign led_pass_n = (test_done_q && all_pass_q) ? 1'b0 : blink_cnt_q[23];
+    // Active-high User LED (Pin 10, near HDMI): solid ON (1) when PASS, OFF on reset, slow blink on FAIL
+    assign led_pass = (test_done_q && all_pass_q) ? 1'b1 : blink_cnt_q[23];
 endmodule

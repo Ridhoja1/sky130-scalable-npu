@@ -1,0 +1,606 @@
+{
+  "framework": "PyTorch 2.16.0+cpu (QAT/STE -> TFLite-compatible Symmetric INT8)",
+  "hardware_golden_ref": "tb/golden_p2.py (npu_p2_simd4_ppu PPU_MODE=1 & PPU_MODE=0)",
+  "dataset_manifest_path": "data/DATASET_MANIFEST.json",
+  "diagnostics_figure": "results/p2_simd4/figures/real_datasets_diagnostics.png",
+  "all_datasets_real_physical": true,
+  "benchmarks": {
+    "uci_digits_64_16_10": {
+      "tag": "digits",
+      "title": "UCI Optical Recognition of Handwritten Digits (8x8 Real)",
+      "modality": "optical_vision",
+      "split_protocol": "Stratified 80/20 split (1,437 train / 360 held-out test, train-only quant calibration)",
+      "topology": "64 -> 16 -> 10",
+      "classes": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "dataset": {
+        "total_samples": 1797,
+        "train_samples": 1437,
+        "test_samples": 360,
+        "rtl_exported_samples": 100,
+        "fpga_flash_samples": 20
+      },
+      "footprint": {
+        "weight_bytes_int8": 1184,
+        "bias_bytes_int32": 104,
+        "total_model_bytes": 1288,
+        "macs_per_inference": 1184,
+        "core_cycles_per_inference_m1": 504,
+        "core_cycles_per_inference_m0": 452
+      },
+      "accuracy": {
+        "fp32_test_pct": 95.28,
+        "pytorch_qat_fake_quant_pct": 95.83,
+        "hw_bit_exact_ppu_mode1_pct": 95.83,
+        "hw_bit_exact_ppu_mode0_pct": 95.83,
+        "macro_f1_hw_m1_pct": 95.75,
+        "macro_f1_hw_m0_pct": 95.75,
+        "drop_fp32_to_hw_m1_pct": -0.56,
+        "drop_fp32_to_hw_m0_pct": -0.56,
+        "rtl_subset_hw_m1_pct": 94.0,
+        "rtl_subset_hw_m0_pct": 94.0,
+        "fpga_batch_hw_m0_correct": 18,
+        "fpga_batch_total": 20
+      },
+      "tflite_quantization_spec": {
+        "input": {
+          "scale": 0.12598425149917603,
+          "zero_point": 0,
+          "dtype": "int8"
+        },
+        "layer1": {
+          "weight_scale": 0.005197132937610149,
+          "output_scale": 0.3616950213909149,
+          "output_zero_point": 0,
+          "effective_real_scale": 0.0018102458269086221,
+          "ppu_mode1_m0_u16": 60742,
+          "ppu_mode1_shift": 25,
+          "ppu_mode1_rel_err_pct": 0.0004,
+          "ppu_mode0_shift": 9
+        },
+        "layer2": {
+          "weight_scale": 0.0056866006925702095,
+          "output_scale": 0.34457916021347046,
+          "output_zero_point": 0,
+          "effective_real_scale": 0.005969064286611397,
+          "ppu_mode1_m0_u16": 50072,
+          "ppu_mode1_shift": 23,
+          "ppu_mode1_rel_err_pct": 0.0003,
+          "ppu_mode0_shift": 6
+        }
+      },
+      "confusion_matrix_hw_m1": [
+        [
+          35,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          30,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          0,
+          35,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          37,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          36,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          37,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          36,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          35,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          31,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          1,
+          33
+        ]
+      ]
+    },
+    "cwru_bearing_12khz_64_16_10": {
+      "tag": "cwru",
+      "title": "CWRU 12 kHz Drive-End Bearing Fault Vibration (64-Bin Log-FFT)",
+      "modality": "industrial_vibration",
+      "split_protocol": "Strict chronological block split per .mat recording (first 75% train, 1,024-sample guard gap, final 25% test; non-overlapping 128-sample Hann frames)",
+      "topology": "64 -> 16 -> 10",
+      "classes": [
+        "normal_0hp",
+        "ir_007",
+        "ball_007",
+        "or_007",
+        "ir_014",
+        "ball_014",
+        "or_014",
+        "ir_021",
+        "ball_021",
+        "or_021"
+      ],
+      "dataset": {
+        "total_samples": 9428,
+        "train_samples": 7093,
+        "test_samples": 2335,
+        "rtl_exported_samples": 100,
+        "fpga_flash_samples": 20
+      },
+      "footprint": {
+        "weight_bytes_int8": 1184,
+        "bias_bytes_int32": 104,
+        "total_model_bytes": 1288,
+        "macs_per_inference": 1184,
+        "core_cycles_per_inference_m1": 504,
+        "core_cycles_per_inference_m0": 452
+      },
+      "accuracy": {
+        "fp32_test_pct": 98.07,
+        "pytorch_qat_fake_quant_pct": 98.2,
+        "hw_bit_exact_ppu_mode1_pct": 98.16,
+        "hw_bit_exact_ppu_mode0_pct": 97.82,
+        "macro_f1_hw_m1_pct": 98.16,
+        "macro_f1_hw_m0_pct": 97.82,
+        "drop_fp32_to_hw_m1_pct": -0.09,
+        "drop_fp32_to_hw_m0_pct": 0.26,
+        "rtl_subset_hw_m1_pct": 96.0,
+        "rtl_subset_hw_m0_pct": 96.0,
+        "fpga_batch_hw_m0_correct": 19,
+        "fpga_batch_total": 20
+      },
+      "tflite_quantization_spec": {
+        "input": {
+          "scale": 0.025375971570611,
+          "zero_point": 0,
+          "dtype": "int8"
+        },
+        "layer1": {
+          "weight_scale": 0.0171122457832098,
+          "output_scale": 0.11804526299238205,
+          "output_zero_point": 0,
+          "effective_real_scale": 0.0036785877848572643,
+          "ppu_mode1_m0_u16": 61716,
+          "ppu_mode1_shift": 24,
+          "ppu_mode1_rel_err_pct": 0.0007,
+          "ppu_mode0_shift": 7
+        },
+        "layer2": {
+          "weight_scale": 0.024469027295708656,
+          "output_scale": 0.5819498896598816,
+          "output_zero_point": 0,
+          "effective_real_scale": 0.004963404605124762,
+          "ppu_mode1_m0_u16": 41636,
+          "ppu_mode1_shift": 23,
+          "ppu_mode1_rel_err_pct": 0.0001,
+          "ppu_mode0_shift": 9
+        }
+      },
+      "confusion_matrix_hw_m1": [
+        [
+          234,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          231,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          229,
+          0,
+          0,
+          4,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          234,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          228,
+          1,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          8,
+          0,
+          0,
+          220,
+          0,
+          0,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          230,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          4,
+          0,
+          228,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          2,
+          1,
+          0,
+          0,
+          0,
+          0,
+          231,
+          0
+        ],
+        [
+          0,
+          2,
+          1,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          227
+        ]
+      ]
+    },
+    "fsdd_spoken_audio_64_16_10": {
+      "tag": "fsdd",
+      "title": "FSDD 8 kHz Real Human Spoken Digits (8x8 Log-Mel Spectrogram)",
+      "modality": "human_speech_audio",
+      "split_protocol": "Strict per-speaker stratified 80/20 recording split (2,400 train .wav / 600 held-out test .wav, zero shared audio files)",
+      "topology": "64 -> 16 -> 10",
+      "classes": [
+        "spoken_0",
+        "spoken_1",
+        "spoken_2",
+        "spoken_3",
+        "spoken_4",
+        "spoken_5",
+        "spoken_6",
+        "spoken_7",
+        "spoken_8",
+        "spoken_9"
+      ],
+      "dataset": {
+        "total_samples": 3000,
+        "train_samples": 2400,
+        "test_samples": 600,
+        "rtl_exported_samples": 100,
+        "fpga_flash_samples": 20
+      },
+      "footprint": {
+        "weight_bytes_int8": 1184,
+        "bias_bytes_int32": 104,
+        "total_model_bytes": 1288,
+        "macs_per_inference": 1184,
+        "core_cycles_per_inference_m1": 504,
+        "core_cycles_per_inference_m0": 452
+      },
+      "accuracy": {
+        "fp32_test_pct": 94.0,
+        "pytorch_qat_fake_quant_pct": 93.5,
+        "hw_bit_exact_ppu_mode1_pct": 93.5,
+        "hw_bit_exact_ppu_mode0_pct": 93.0,
+        "macro_f1_hw_m1_pct": 93.46,
+        "macro_f1_hw_m0_pct": 92.97,
+        "drop_fp32_to_hw_m1_pct": 0.5,
+        "drop_fp32_to_hw_m0_pct": 1.0,
+        "rtl_subset_hw_m1_pct": 94.0,
+        "rtl_subset_hw_m0_pct": 94.0,
+        "fpga_batch_hw_m0_correct": 20,
+        "fpga_batch_total": 20
+      },
+      "tflite_quantization_spec": {
+        "input": {
+          "scale": 0.04712323844432831,
+          "zero_point": 0,
+          "dtype": "int8"
+        },
+        "layer1": {
+          "weight_scale": 0.010184640996158123,
+          "output_scale": 0.17019905149936676,
+          "output_zero_point": 0,
+          "effective_real_scale": 0.002819835139525594,
+          "ppu_mode1_m0_u16": 47309,
+          "ppu_mode1_shift": 24,
+          "ppu_mode1_rel_err_pct": 0.0,
+          "ppu_mode0_shift": 9
+        },
+        "layer2": {
+          "weight_scale": 0.024443835020065308,
+          "output_scale": 0.4346601068973541,
+          "output_zero_point": 0,
+          "effective_real_scale": 0.00957142712065036,
+          "ppu_mode1_m0_u16": 40145,
+          "ppu_mode1_shift": 22,
+          "ppu_mode1_rel_err_pct": 0.0012,
+          "ppu_mode0_shift": 7
+        }
+      },
+      "confusion_matrix_hw_m1": [
+        [
+          58,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          59,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          60,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          55,
+          0,
+          0,
+          0,
+          1,
+          0,
+          2
+        ],
+        [
+          0,
+          2,
+          0,
+          0,
+          57,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          58,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          6,
+          0,
+          1,
+          49,
+          0,
+          4,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          1,
+          0,
+          3,
+          0,
+          52,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          2,
+          0,
+          57,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          1,
+          56
+        ]
+      ]
+    }
+  },
+  "provenance_summary": {
+    "uci_sha256": "2b5a33cbc63f7ea5ce206f5225be901c16dbf65998181c02b9dd1bb0cf15d533",
+    "cwru_mat_count": 10,
+    "fsdd_wav_count": 3000,
+    "fsdd_index_sha256": "8eec8286c24bf1bd2cbb3a0a047e98a05d2fdb37be3c0b3ce831e10c35ee16b3"
+  }
+}

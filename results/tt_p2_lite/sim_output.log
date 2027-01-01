@@ -1,0 +1,2 @@
+TB_TT_NPU_P2_LITE_PASS yekvo_w4=65153 digits_s0_pred=5 label=5 bit_exact=100%
+tb/tb_tt_npu_p2_lite.v:249: $finish called at 9384437500 (1ps)

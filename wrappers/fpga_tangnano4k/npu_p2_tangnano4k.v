@@ -8,12 +8,12 @@
 //   5:    PPU Lite Bias+ReLU+RNE Shift+ZP -> 70 (verified in out_buf[0] 0x3000)
 //   6:    PPU Lite ReLU clamp-to-0 + ZP -> 3 (verified in out_buf[1] 0x3004)
 //   7:    PPU Lite 2-word (8-elem) + INT8 +127 saturation (verified in out_buf[2] 0x3008)
-// Solid active-low LED ON = PASS; slow blink = running or FAIL.
+// Solid active-high LED near HDMI (Pin 10) ON = PASS; OFF on reset; slow blink = FAIL.
 module npu_p2_tangnano4k (
     input  wire clk_27m,
     input  wire btn_rst_n,
     input  wire btn_next_n,
-    output wire led_pass_n
+    output wire led_pass
 );
     // Two-flop synchronizers for active-low buttons
     reg [1:0] rst_sync_q;
@@ -285,6 +285,6 @@ module npu_p2_tangnano4k (
         end
     end
 
-    // Active-low LED: solid ON (0) when PASS, slow blink when running or FAIL
-    assign led_pass_n = (test_done_q && all_pass_q) ? 1'b0 : blink_cnt_q[23];
+    // Active-high User LED (Pin 10, near HDMI): solid ON (1) when PASS, OFF on reset, slow blink on FAIL
+    assign led_pass = (test_done_q && all_pass_q) ? 1'b1 : blink_cnt_q[23];
 endmodule
