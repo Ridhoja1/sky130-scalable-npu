@@ -11,7 +11,7 @@
 Build a modular, parameterized **INT8 Neural Processing Unit (`npu_core`)** targeting SkyWater `SKY130A` (130 nm) that achieves three objectives without architecture rewrites:
 1. **Full Physical ASIC Tapeout Readiness:** Hardened, sign-off clean GDSII/OASIS macros (`LibreLane 3.0.16`, 0 DRC/LVS/STA violations) progressing through **full GDSII sign-off** inside both **Caravel OpenMPW (`user_project_wrapper`)** and **Tiny Tapeout multi-tile (`tt_um_*`)** in Phase 4.
 2. **Real FPGA Hardware Execution:** Runnable on **Sipeed Tang Nano 4K (`GW1NSR-LV4CQN48PC6/I5`)** standalone (preloaded Gowin BSRAM + onboard button/LED, zero external USB-TTL required; optional UART compile-time hook).
-3. **Publication-Ready PPA Evidence (Deferred):** Reproducible Area/Timing/Power (`GOP/s/mm²`, `pJ/MAC`) scaling across Phase 0–3. *Academic manuscript writing is explicitly deferred until after the current YEKVO 8051 tutor workshop concludes to prevent conflict of interest.*
+3. **Publication-Ready PPA Evidence:** Reproducible Area/Timing/Power (`GOP/s/mm²`, `pJ/MAC`) scaling across Phase 0–3 using post-layout OpenRCX parasitics, OpenSTA VCD power, and verifiable public physical ML datasets.
 
 ---
 
@@ -22,10 +22,9 @@ Build a modular, parameterized **INT8 Neural Processing Unit (`npu_core`)** targ
 - **Parameterized Scalability:** Compile-time parameters `N` (array/lane size), `DATA_W=8`, `ACC_W=32`, `MEM_DEPTH`, `MEM_TYPE` (`DFF | OPENRAM | FPGA_BSRAM`), and `PPU_MODE` (`0=Lite Power-of-2 | 1=Full TFLite/PyTorch`).
 - **Caravel-Droppable Hard Macros from Phase 1:** Harden Phases 1–3 with `RT_MAX_LAYER = met4` and `USE_POWER_PINS` (`vccd1`/`vssd1`) so zero re-hardening is needed when integrating into `user_project_wrapper`.
 - **100% Local-to-Colab Parity:** Single GitHub repo (`Single Source of Truth`) with shared driver scripts and identical `LibreLane 3.0.16` + `sky130A` binaries across WSL2 and Google Colab (`.ipynb`).
-- **Tutor Reference Audit Gate:** Clean intake pipeline for incoming workshop materials (`.ipynb`, `.json`, RTL, constraints) without importing class-specific lock-in.
+- **Standardized Interface Hygiene:** Strict normalization across `Wishbone-Lite`, `APB2`, SPI Mode 0, and `sky130A` `met4` (`vccd1`/`vssd1`) without vendor-specific harness lock-in.
 
 ### Non-Goals (Current Scope)
-- Drafting IEEE/journal papers or public announcements before the tutor workshop finishes.
 - Floating-point (`FP16`/`BF16`/`FP32`) or on-chip training/backpropagation hardware.
 - Modifying the completed Phase 0 repository (`Ridhoja1/yekvo8051-8isa-sky130a_RidhoJati`).
 
@@ -70,7 +69,7 @@ Build a modular, parameterized **INT8 Neural Processing Unit (`npu_core`)** targ
 |  Target Wrappers (Full Sign-Off / Hardware in Phase 4, Zero Core Edits)     |
 |  1. Standalone Macro (LibreLane SKY130A, met4, FP_SIZING=relative)          |
 |  2. Caravel OpenMPW (user_project_wrapper 2.92x3.52mm, direct 32b Wishbone) |
-|  3. Tiny Tapeout (tt_um_* multi-tile 4x2, SPI-to-WB, N=2, PPU_MODE=0, DFF)  |
+|  3. Tiny Tapeout (tt_um_* multi-tile 6x2, SPI-to-WB, SRAM_ADDR_W=4, PPU=0)  |
 |  4. Tang Nano 4K FPGA (Standalone BSRAM+Button/LED, N=2, PPU_MODE=0, 27MHz) |
 +--------------------------------------+--------------------------------------+
                                        | 32-bit Wishbone-Lite (MMIO)
@@ -129,6 +128,6 @@ Build a modular, parameterized **INT8 Neural Processing Unit (`npu_core`)** targ
 | :--- | :--- | :--- | :--- |
 | **Phase 0 (Done)** | `yekvo8` | 8-bit 8051 loop, 128 B DFF RAM (`0.1555 mm²`) | 72/72 RTL PASS, 0 DRC/LVS, 9-corner STA PASS |
 | **Phase 1** | `npu_p1_mac32` | `1×1` MAC (`INT8→INT32`), Wishbone-Lite CSR, `256 B` Act + `256 B` Wt DFF, `met4` | Python golden vs Icarus (4 YEKVO + 100 random signed), LibreLane 0 DRC/LVS/STA, Tang Nano 4K synth smoke |
-| **Phase 2** | `npu_p2_simd4_ppu` | `4`-lane SIMD + Dual-Mode PPU + `1×` OpenRAM `1kbyte_1rw1r_32x256_8`, `met4` | PyTorch/NumPy INT8 FC-layer (`PPU_MODE=0 & 1`), LibreLane 0 DRC/LVS/STA |
+| **Phase 2** | `npu_p2_simd4_ppu` | `4`-lane SIMD + Dual-Mode PPU + `1×` OpenRAM `1kbyte_1rw1r_32x256_8`, `met4` (`SRAM_ADDR_W`/`OUT_BUF_AW` parameterized) | Tri-Modality Real PyTorch QAT INT8 (`95.83%` UCI Digits, `98.16%` CWRU `12 kHz` Bearing, `93.50%` FSDD Spoken Audio; `300/300` RTL bit-exact on `OPENRAM` & `DFF`, `60`-sample `11,264 B` Tang Nano 4K EMCU Flash suite), OpenSTA VCD `51.76 pJ/MAC` (`52.85×` vs P0 / `7.50×` vs P1), Tang Nano 4K silicon bring-up (`41.57 MHz` / `52.11 MHz` EMCU), Caravel UPW (`10.28 mm²`) & Tiny Tapeout `6×2` (`0.227 mm²`) full GDSII `0` DRC/LVS, `9/9` PVT `40 MHz` |
 | **Phase 3** | `npu_p3_systolic` | Parameterized `N×N` output-stationary systolic array (`N=4, PPU_MODE=1` + `2×` OpenRAM `met4`; `N=2, PPU_MODE=0` compact) | GEMM + TinyML MLP/Conv2D (im2col), LibreLane 0 DRC/LVS/STA |
-| **Phase 4** | Full Wrapper Sign-Off + Power + FPGA | Caravel `user_project_wrapper` full GDSII (`N=4, PPU_MODE=1`) + Tiny Tapeout `tt_um_*` full GDSII (`N=2, PPU_MODE=0, DFF`) + OpenSTA post-layout VCD power (P0–P3, Tier A & B) + Tang Nano 4K standalone live demo (`N=2, PPU_MODE=0, 27 MHz`) | 0 DRC/LVS/STA on Caravel & TT GDSII; bit-exact Tang Nano 4K demo; full PPA report |
+| **Phase 4** | Caravel Hybrid Secure Edge-AI | Dual Caravel integration options: `U4A` (`npu_p3_systolic`) and `U4B` (`npu_p3_systolic` + `ASCON-128` from `HeteroRV-4K`) | 0 DRC/LVS/STA on Caravel GDSII; full PPA publication package |

@@ -1,0 +1,39 @@
+name: Bug Report
+description: Report a bug in RTL, ASIC sign-off config, FPGA wrapper, firmware, ML pipeline, or Colab notebook.
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - RTL Core (rtl/)
+        - Caravel Wrapper (wrappers/caravel/)
+        - Tiny Tapeout Wrapper (wrappers/tinytapeout/)
+        - Tang Nano 4K FPGA / ARM Firmware (wrappers/fpga_tangnano4k/, firmware/)
+        - LibreLane / OpenSTA / Scripts (config/, scripts/)
+        - PyTorch QAT ML Pipeline (ml/)
+        - Google Colab Notebook (notebooks/)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Problem Description
+      description: Clear, concise description of the unexpected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction Steps & Command
+      description: Exact command, environment (WSL2 / Linux / Colab / Windows), and relevant log output.
+      render: bash
+    validations:
+      required: true
+  - type: input
+    id: tools
+    attributes:
+      label: Toolchain Versions
+      placeholder: "e.g., LibreLane 3.0.16, Icarus Verilog 12.0, OSS CAD Suite 2026-xx, arm-none-eabi-gcc 14.2"

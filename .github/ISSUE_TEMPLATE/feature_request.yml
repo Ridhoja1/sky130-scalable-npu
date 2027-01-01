@@ -1,0 +1,27 @@
+name: Feature or Architecture Proposal
+description: Propose a new NPU phase, wrapper target, benchmark dataset, or toolchain improvement.
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation & Use Case
+      description: What problem does this solve or what capability does it unlock?
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Proposed Design
+      description: Outline interface, resource/PPA impact, and verification gates.
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Target Compatibility
+      options:
+        - label: Preserves Wishbone-Lite core compatibility
+        - label: Preserves SKY130A 0 DRC/LVS & 9/9 PVT sign-off
+        - label: Reproducible across Local WSL2 and Google Colab
